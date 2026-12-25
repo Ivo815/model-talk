@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS ereignis (
   gespraech_id INTEGER, nr INTEGER, typ TEXT, platz TEXT, inhalt TEXT, notiz TEXT,
   tokens_ein INTEGER, tokens_aus INTEGER, kosten REAL, zeit REAL,
   PRIMARY KEY (gespraech_id, nr));
+CREATE TABLE IF NOT EXISTS merker (schluessel TEXT PRIMARY KEY, wert TEXT);
 CREATE TABLE IF NOT EXISTS einwurf (
   id INTEGER PRIMARY KEY, gespraech_id INTEGER, text TEXT);
 """
@@ -97,6 +98,19 @@ class Speicher:
             e["notiz"] = json.loads(e["notiz"]) if e["notiz"] else None
             ergebnis.append(e)
         return ergebnis
+
+    def merke(self, schluessel, wert):
+        """wert=None löscht den Eintrag."""
+        with self.db:
+            if wert is None:
+                self.db.execute("DELETE FROM merker WHERE schluessel=?", (schluessel,))
+            else:
+                self.db.execute("INSERT OR REPLACE INTO merker VALUES (?,?)",
+                                (schluessel, json.dumps(wert, ensure_ascii=False)))
+
+    def gemerkt(self, schluessel):
+        zeile = self.db.execute("SELECT wert FROM merker WHERE schluessel=?", (schluessel,)).fetchone()
+        return json.loads(zeile["wert"]) if zeile else None
 
     def merke_einwurf(self, gid, text):
         with self.db:

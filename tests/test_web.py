@@ -234,6 +234,19 @@ class Oberflaeche(unittest.TestCase):
         unbekannt = self.client.post("/api/gespraeche", json={**vorlage, "uebernehme_von": 999})
         self.assertEqual(unbekannt.status_code, 404)
 
+    def test_besetzung_bleibt_bis_zum_loeschen(self):
+        besetzung = {"diskutanten": [{"modell": "a/modell-5.5", "name": "Ada"}, {"modell": "b/modell-2", "name": ""}],
+                     "leitung": {"modell": "c/leitung-1", "name": ""}}
+        self.assertIsNone(self.client.get("/api/start").json()["besetzung"])
+        self.assertEqual(self.client.put("/api/besetzung", json=besetzung).status_code, 200)
+        self.client.__exit__(None, None, None)
+        self.klient()  # übersteht den Neustart des Servers
+        self.assertEqual(self.client.get("/api/start").json()["besetzung"], besetzung)
+        fremd = self.client.put("/api/besetzung", json=besetzung, headers={"Origin": "http://boese.example"})
+        self.assertEqual(fremd.status_code, 403)
+        self.assertEqual(self.client.request("DELETE", "/api/besetzung", json={}).status_code, 200)
+        self.assertIsNone(self.client.get("/api/start").json()["besetzung"])
+
     def test_oberflaeche_fuehrt_nie_html_aus(self):
         ordner = Path(__file__).parent.parent / "runde/web/static"
         skript = "".join(p.read_text(encoding="utf-8") for p in ordner.glob("*.js"))

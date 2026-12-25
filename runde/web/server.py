@@ -40,6 +40,16 @@ class Vorgaben(BaseModel):
     nachdenken: str = Field("niedrig", pattern="^(niedrig|standard)$")
 
 
+class Sitz(BaseModel):
+    modell: str = Field(min_length=1)
+    name: str = ""
+
+
+class Besetzung(BaseModel):
+    diskutanten: list[Sitz] = Field(min_length=2, max_length=20)
+    leitung: Sitz
+
+
 class Einrichtung(BaseModel):
     auftrag: str = ""
     kontext: str = ""
@@ -102,7 +112,18 @@ def erstelle_app(db_pfad=str(config.DATENBANK), transport=None, simulationspause
     async def start():
         return {"name": config.APP_NAME, "namen": config.NAMEN,
                 "vorgaben": Vorgaben().model_dump(), "gespraeche": dienst().liste(),
+                "besetzung": dienst().speicher.gemerkt("besetzung"),
                 "hinweis_ab": config.HINWEIS_AB_DISKUTIERENDEN}
+
+    @app.put("/api/besetzung")
+    async def merke(daten: Besetzung):
+        dienst().speicher.merke("besetzung", daten.model_dump())
+        return daten
+
+    @app.delete("/api/besetzung")
+    async def vergiss():
+        dienst().speicher.merke("besetzung", None)
+        return {}
 
     @app.get("/api/modelle")
     async def modelle():

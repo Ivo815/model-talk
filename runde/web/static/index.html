@@ -46,6 +46,11 @@
       </div>
       <label>Modell der Leitung <input name="leitung" list="modelle" required autocomplete="off"></label>
       <datalist id="modelle"></datalist>
+      <div class="knoepfe">
+        <button type="button" id="merken">Besetzung merken</button>
+        <button type="button" id="vergessen" hidden>Gemerkte Besetzung löschen</button>
+      </div>
+      <p id="merkinfo" class="leise" role="status"></p>
       <p id="preisinfo" class="leise">Kennung eintippen; die Liste mit Preisen (USD je Million Tokens) kommt von OpenRouter.</p>
 
       <h2>Grenzen</h2>

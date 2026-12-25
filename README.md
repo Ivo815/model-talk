@@ -22,6 +22,8 @@ Starten, dann http://127.0.0.1:8765 im Browser öffnen:
 
 Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen nennt die Oberfläche vor dem Start die geschätzten Kosten und fragt nach. Der Server nimmt nur Anfragen von diesem Rechner an. Beenden mit Ctrl+C; offene Gespräche lassen sich danach auf der Startseite fortsetzen.
 
+«Besetzung merken» speichert die Plätze mit Namen und Modell samt Leitung. Neue Gespräche beginnen damit, bis du die gemerkte Besetzung löschst. Rollen und Grenzen werden nicht gespeichert.
+
 ## Mitlesen und auswerten
 
 Die verdeckten Notizen sind anfangs ausgeblendet. «Notizen und Sicherheitsverlauf anzeigen» blendet beides ein; der Knopf «Notiz» öffnet eine einzelne. Die Sicherheit ist eine Selbstauskunft der Modelle.

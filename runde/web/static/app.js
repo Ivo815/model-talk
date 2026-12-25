@@ -27,9 +27,9 @@ function el(art, klasse, text) {
   return knoten;
 }
 
-async function api(pfad, koerper) {
+async function api(pfad, koerper, methode = "POST") {
   const optionen = koerper === undefined ? {} : {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(koerper),
+    method: methode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(koerper),
   };
   const antwort = await fetch(pfad, optionen);
   const inhalt = await antwort.json().catch(() => ({}));
@@ -81,6 +81,7 @@ function plaetzeAnpassen() {
   document.querySelectorAll(".rolle").forEach((r) => { r.hidden = !selbst; });
   document.querySelectorAll(".modell, [name=leitung]").forEach((m) => { m.disabled = simulation; });
   $("#preisinfo").hidden = simulation;
+  $("#merken").hidden = simulation;
   $("#tauschen").hidden = !selbst;
   $("#vielehinweis").hidden = $("#plaetze").children.length < start.hinweis_ab;
 }
@@ -102,7 +103,9 @@ function fuelle(vorlage) {
     if (typeof start.vorgaben[feld] === "boolean") form.elements[feld].checked = einstellungen[feld];
     else form.elements[feld].value = einstellungen[feld];
   }
-  const sitze = vorlage ? vorlage.diskutanten : [{}, {}, {}];
+  // Ohne Vorlage gilt die gemerkte Besetzung.
+  const gemerkt = vorlage ? null : start.besetzung;
+  const sitze = vorlage ? vorlage.diskutanten : gemerkt ? gemerkt.diskutanten : [{}, {}, {}];
   sitze.forEach(() => platz());
   $("#simulation").checked = Boolean(vorlage && vorlage.simulation);
   if (vorlage) {
@@ -114,7 +117,15 @@ function fuelle(vorlage) {
       zeile.querySelector(".modell").value = vorlage.simulation ? "" : sitze[i].modell;
     });
     form.elements.leitung.value = vorlage.simulation ? "" : vorlage.leitung.modell;
+  } else if (gemerkt) {
+    document.querySelectorAll(".platz").forEach((zeile, i) => {
+      zeile.querySelector(".name").value = sitze[i].name;
+      zeile.querySelector(".modell").value = sitze[i].modell;
+    });
+    form.elements.leitung.value = gemerkt.leitung.modell;
   }
+  $("#vergessen").hidden = !start.besetzung;
+  $("#merkinfo").textContent = gemerkt ? "Gemerkte Besetzung eingesetzt." : "";
   plaetzeAnpassen();
 }
 
@@ -140,6 +151,31 @@ function einrichtung() {
     einstellungen,
     uebernehme_von: quelle && !$("#uebernahme").hidden && $("#uebernehmen").checked ? quelle : null,
   };
+}
+
+async function merkeBesetzung() {
+  const { diskutanten, leitung } = einrichtung();
+  try {
+    if (!leitung.modell || diskutanten.some((d) => !d.modell)) {
+      throw new Error("Bitte zuerst jedem Platz und der Leitung ein Modell geben.");
+    }
+    start.besetzung = await api("/api/besetzung", { diskutanten, leitung }, "PUT");
+    $("#vergessen").hidden = false;
+    $("#merkinfo").textContent = "Gemerkt. Neue Gespräche beginnen mit dieser Besetzung.";
+  } catch (fehler) {
+    $("#merkinfo").textContent = fehler.message;
+  }
+}
+
+async function vergissBesetzung() {
+  try {
+    await api("/api/besetzung", {}, "DELETE");
+    start.besetzung = null;
+    $("#vergessen").hidden = true;
+    $("#merkinfo").textContent = "Gelöscht. Neue Gespräche beginnen mit leeren Plätzen.";
+  } catch (fehler) {
+    $("#merkinfo").textContent = fehler.message;
+  }
 }
 
 async function starten(ereignis) {
@@ -479,6 +515,8 @@ async function beginne() {
   const form = $("#formular");
   $("#mehr").addEventListener("click", platz);
   $("#tauschen").addEventListener("click", rollenWeitergeben);
+  $("#merken").addEventListener("click", merkeBesetzung);
+  $("#vergessen").addEventListener("click", vergissBesetzung);
   $("#mitnotizen").addEventListener("change", (e) => {
     if (e.target.checked) ladeNotizen();
     else { offeneNotizen.clear(); zeichneNotizen(); }
