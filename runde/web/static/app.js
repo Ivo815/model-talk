@@ -34,7 +34,7 @@ async function api(pfad, koerper, methode = "POST") {
   const antwort = await fetch(pfad, optionen);
   const inhalt = await antwort.json().catch(() => ({}));
   if (!antwort.ok) {
-    throw new Error(inhalt.fehler || "Eingabe ungültig. Bitte die Felder prüfen.");
+    throw new Error(meldung(inhalt.fehler) || t("Eingabe ungültig. Bitte die Felder prüfen."));
   }
   return inhalt;
 }
@@ -55,16 +55,16 @@ function platz() {
   const zeile = el("div", "platz");
   const name = el("input", "name");
   name.placeholder = start.namen[nummer] || `Gast ${nummer + 1}`;
-  name.ariaLabel = "Name";
+  name.ariaLabel = t("Name");
   const modell = el("input", "modell");
   modell.setAttribute("list", "modelle");
-  modell.placeholder = "Modell";
-  modell.ariaLabel = "Modell";
+  modell.placeholder = t("Modell");
+  modell.ariaLabel = t("Modell");
   modell.autocomplete = "off";
   const rolle = el("input", "rolle");
-  rolle.placeholder = "Rolle";
-  rolle.ariaLabel = "Rolle";
-  const weg = el("button", "weg", "Entfernen");
+  rolle.placeholder = t("Rolle");
+  rolle.ariaLabel = t("Rolle");
+  const weg = el("button", "weg", t("Entfernen"));
   weg.type = "button";
   weg.addEventListener("click", () => {
     if ($("#plaetze").children.length > 2) zeile.remove();
@@ -125,7 +125,7 @@ function fuelle(vorlage) {
     form.elements.leitung.value = gemerkt.leitung.modell;
   }
   $("#vergessen").hidden = !start.besetzung;
-  $("#merkinfo").textContent = gemerkt ? "Gemerkte Besetzung eingesetzt." : "";
+  $("#merkinfo").textContent = gemerkt ? t("Gemerkte Besetzung eingesetzt.") : "";
   plaetzeAnpassen();
 }
 
@@ -157,11 +157,11 @@ async function merkeBesetzung() {
   const { diskutanten, leitung } = einrichtung();
   try {
     if (!leitung.modell || diskutanten.some((d) => !d.modell)) {
-      throw new Error("Bitte zuerst jedem Platz und der Leitung ein Modell geben.");
+      throw new Error(t("Bitte zuerst jedem Platz und der Leitung ein Modell geben."));
     }
     start.besetzung = await api("/api/besetzung", { diskutanten, leitung }, "PUT");
     $("#vergessen").hidden = false;
-    $("#merkinfo").textContent = "Gemerkt. Neue Gespräche beginnen mit dieser Besetzung.";
+    $("#merkinfo").textContent = t("Gemerkt. Neue Gespräche beginnen mit dieser Besetzung.");
   } catch (fehler) {
     $("#merkinfo").textContent = fehler.message;
   }
@@ -172,7 +172,7 @@ async function vergissBesetzung() {
     await api("/api/besetzung", {}, "DELETE");
     start.besetzung = null;
     $("#vergessen").hidden = true;
-    $("#merkinfo").textContent = "Gelöscht. Neue Gespräche beginnen mit leeren Plätzen.";
+    $("#merkinfo").textContent = t("Gelöscht. Neue Gespräche beginnen mit leeren Plätzen.");
   } catch (fehler) {
     $("#merkinfo").textContent = fehler.message;
   }
@@ -188,9 +188,9 @@ async function starten(ereignis) {
     const pruefung = await api("/api/pruefung", eingaben);
     if (pruefung.echt) {
       const text = [
-        ...pruefung.hinweise,
-        `Geschätzte Kosten: rund ${pruefung.schaetzung.toFixed(3)} USD.`,
-        `Obergrenze: ${eingaben.einstellungen.kostengrenze.toFixed(2)} USD.`,
+        ...pruefung.hinweise.map(meldung),
+        t("Geschätzte Kosten: rund {betrag} USD.", { betrag: pruefung.schaetzung.toFixed(3) }),
+        t("Obergrenze: {betrag} USD.", { betrag: eingaben.einstellungen.kostengrenze.toFixed(2) }),
       ].join("\n");
       if (!await bestaetige(text)) return;
       eingaben.bestaetigt = true;
@@ -211,8 +211,8 @@ async function zeigeEinrichten(vorlageId) {
   liste.replaceChildren(...start.gespraeche.map((g) => {
     const verweis = el("a", "", g.auftrag);
     verweis.href = `#${g.id}`;
-    const stand = g.zustand === "beendet" ? GRUENDE[g.endgrund] : `offen: ${PHASEN[g.zustand] || g.zustand}`;
-    const datum = new Date(g.erstellt * 1000).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "short" });
+    const stand = g.zustand === "beendet" ? t(GRUENDE[g.endgrund]) : `${t("offen")}: ${t(PHASEN[g.zustand] || g.zustand)}`;
+    const datum = new Date(g.erstellt * 1000).toLocaleString(DATUMSFORMAT, { dateStyle: "short", timeStyle: "short" });
     const eintrag = el("li");
     eintrag.append(verweis, el("span", "leise", ` ${datum} · ${stand} · ${g.kosten.toFixed(4)} USD`));
     return eintrag;
@@ -220,15 +220,15 @@ async function zeigeEinrichten(vorlageId) {
   $("#archiv").hidden = Boolean(vorlage) || !start.gespraeche.length;
   $("#vorlageinfo").hidden = !vorlage;
   $("#vorlageinfo").textContent = vorlage
-    ? `Einstellungen aus Gespräch ${vorlageId}. Es gilt das aktuelle Regelwerk.`
+    ? t("Einstellungen aus Gespräch {nr}. Es gilt das aktuelle Regelwerk.", { nr: vorlageId })
     : "";
   quelle = vorlage ? vorlageId : null;
   const anzahl = vorlage ? vorlage.rueckfragen : null;
   $("#uebernahme").hidden = anzahl === null;
   $("#uebernehmen").checked = anzahl !== null;
   $("#uebernahme span").textContent = anzahl
-    ? `Rückfragen samt Antworten übernehmen (${anzahl}). Sonst werden sie neu gestellt.`
-    : "Ohne Rückfragen starten wie damals. Sonst werden sie neu gestellt.";
+    ? t("Rückfragen samt Antworten übernehmen ({zahl}). Sonst werden sie neu gestellt.", { zahl: anzahl })
+    : t("Ohne Rückfragen starten wie damals. Sonst werden sie neu gestellt.");
   fuelle(vorlage);
   $("#einrichten").hidden = false;
   window.scrollTo(0, 0);
@@ -253,47 +253,55 @@ function wortmeldung(klasse, kopf, text, neben) {
   return block;
 }
 
-function beschreibung(id) {
-  const t = teilnehmer(id);
-  return [t.rolle, t.modell].filter(Boolean).join(" · ");
+function anzeigename(person) {
+  return person.funktion === "leitung" ? t("Leitung") : person.name;
+}
+
+// Name mit Rolle, damit sich jede Antwort zuordnen lässt.
+function mitRolle(person) {
+  return [anzeigename(person), person.rolle].filter(Boolean).join(" · ");
 }
 
 function zeichne(e) {
   const i = e.inhalt;
-  const t = e.platz ? teilnehmer(e.platz) : null;
+  const person = e.platz ? teilnehmer(e.platz) : null;
+  const programm = (text) => el("p", "programm", text);
   switch (e.typ) {
     case "eroeffnung":
     case "beitrag": {
-      const neben = [e.typ === "eroeffnung" ? "Eröffnung" : "", beschreibung(e.platz),
-        i.zu_lang ? "über dem Wortlimit" : ""].filter(Boolean).join(" · ");
-      return wortmeldung(`beitrag ${farbklasse(e.platz)}`, t.name, i.text, neben);
+      const neben = [e.typ === "eroeffnung" ? t("Eröffnung") : "", person.modell,
+        i.zu_lang ? t("über dem Wortlimit") : ""].filter(Boolean).join(" · ");
+      return wortmeldung(`beitrag ${farbklasse(e.platz)}`, mitRolle(person), i.text, neben);
     }
     case "leitung":
-      if (i.zwischenfrage) return wortmeldung("zwischenfrage", "Zwischenfrage der Leitung", i.zwischenfrage);
+      if (i.zwischenfrage) return wortmeldung("zwischenfrage", t("Zwischenfrage der Leitung"), i.zwischenfrage);
       if (i.grund && i.grund !== "konsens") {
-        return wortmeldung("leitung", `Die Leitung beendet: ${GRUENDE[i.grund]}`,
+        return wortmeldung("leitung", t("Die Leitung beendet: {grund}", { grund: t(GRUENDE[i.grund]) }),
           i.formulierung || i.begruendung);
       }
       return null;
-    case "einwurf": return wortmeldung("auftraggeber", "Auftraggeber", i.text);
+    case "einwurf": return wortmeldung("auftraggeber", t("Auftraggeber"), i.text);
     case "klaerung":
       return wortmeldung("leitung", i.uebernommen_von
-        ? `Geklärt vor dem Start (übernommen aus Gespräch ${i.uebernommen_von})` : "Geklärt vor dem Start", i.punkte.map((p) =>
-        `${p.frage}\n${p.antwort ? "Antwort: " + p.antwort : "Annahme: " + p.annahme}`).join("\n\n"));
-    case "vorschlag": return wortmeldung("leitung", "Vorschlag für den Schluss", i.formulierung);
+        ? t("Geklärt vor dem Start (übernommen aus Gespräch {nr})", { nr: i.uebernommen_von })
+        : t("Geklärt vor dem Start"), i.punkte.map((p) => `${p.frage}\n${p.antwort
+        ? `${t("Antwort")}: ${p.antwort}` : `${t("Annahme")}: ${meldung(p.annahme)}`}`).join("\n\n"));
+    case "vorschlag": return wortmeldung("leitung", t("Vorschlag für den Schluss"), i.formulierung);
     case "stimme":
-      return wortmeldung(`stimme ${farbklasse(e.platz)}`, `${t.name}: ${i.stimme}`, i.begruendung);
+      return wortmeldung(`stimme ${farbklasse(e.platz)}`, `${mitRolle(person)}: ${t(i.stimme)}`, i.begruendung);
     case "abstimmung":
-      return el("p", "programm", i.konsens ? "Ergebnis: Konsens."
-        : i.wegen_einwurf ? "Abstimmung ungültig wegen eines Einwurfs. Es geht weiter."
-          : "Kein Konsens. Es geht weiter.");
+      return programm(i.konsens ? t("Ergebnis: Konsens.")
+        : i.wegen_einwurf ? t("Abstimmung ungültig wegen eines Einwurfs. Es geht weiter.")
+          : t("Kein Konsens. Es geht weiter."));
     case "auslassung":
-      return el("p", "programm", `Ausfall: ${t.name} (${i.aufgabe}), ${i.grund}`);
-    case "hinweis": return el("p", "programm", i.text);
-    case "pause": return el("p", "programm", "Gespräch pausiert.");
-    case "fortgesetzt": return el("p", "programm", "Gespräch fortgesetzt.");
-    case "bericht": return wortmeldung("bericht", "Schlussbericht", i.text);
-    case "ende": return el("p", "programm ende", `Beendet: ${GRUENDE[i.endgrund] || i.endgrund}.`);
+      return programm(t("Ausfall: {name} ({aufgabe}), {grund}",
+        { name: anzeigename(person), aufgabe: i.aufgabe, grund: meldung(i.grund) }));
+    case "hinweis": return programm(meldung(i.text));
+    case "pause": return programm(t("Gespräch pausiert."));
+    case "fortgesetzt": return programm(t("Gespräch fortgesetzt."));
+    case "bericht": return wortmeldung("bericht", t("Schlussbericht"), i.text);
+    case "ende":
+      return el("p", "programm ende", t("Beendet: {grund}.", { grund: t(GRUENDE[i.endgrund] || i.endgrund) }));
     default: return null;
   }
 }
@@ -303,12 +311,17 @@ function neuesEreignis(e) {
   if (e.typ === "rollen") {
     for (const [id, rolle] of Object.entries(e.inhalt.rollen)) teilnehmer(id).rolle = rolle;
     zeichneTisch();
+    // Schon angezeigte Wortmeldungen bekommen die Rolle nachträglich.
+    document.querySelectorAll("#verlauf article[data-platz] h3").forEach((h3) => {
+      h3.firstChild.textContent = mitRolle(teilnehmer(h3.parentElement.dataset.platz));
+    });
   }
   const knoten = zeichne(e);
   if (!knoten) return;
   if (e.typ === "eroeffnung" || e.typ === "beitrag") {
     knoten.dataset.nr = e.nr;
-    const knopf = el("button", "notizknopf", "Notiz");
+    knoten.dataset.platz = e.platz;
+    const knopf = el("button", "notizknopf", t("Notiz"));
     knopf.type = "button";
     knopf.addEventListener("click", () => notizUmschalten(e.nr));
     knoten.querySelector("h3").append(knopf);
@@ -321,9 +334,11 @@ function neuesEreignis(e) {
 }
 
 function zeichneTisch() {
-  $("#tisch").replaceChildren(...gespraech.teilnehmer.map((t) => {
-    const eintrag = el("li", t.funktion === "leitung" ? "leitung" : farbklasse(t.id));
-    eintrag.append(el("strong", "", t.name), el("span", "leise", beschreibung(t.id)));
+  $("#tisch").replaceChildren(...gespraech.teilnehmer.map((person) => {
+    const eintrag = el("li", person.funktion === "leitung" ? "leitung" : farbklasse(person.id));
+    eintrag.append(el("strong", "", anzeigename(person)));
+    if (person.rolle) eintrag.append(el("span", "", person.rolle));
+    eintrag.append(el("span", "leise", person.modell));
     return eintrag;
   }));
 }
@@ -337,14 +352,24 @@ function zeichneEingabe() {
   form.hidden = !art;
   if (!art) return;
   if (art === "antworten") {
-    form.append(el("h2", "", "Rückfragen"), el("p", "leise", "Leere Felder werden zu sichtbaren Annahmen."));
+    form.append(el("h2", "", t("Rückfragen")), el("p", "leise", t("Leere Felder werden zu sichtbaren Annahmen.")));
     for (const frage of daten.fragen.fragen) {
       const feld = el("label", "", frage);
       feld.append(el("textarea"));
       form.append(feld);
     }
+    form.append(el("h2", "", t("Rollen (freiwillig)")),
+      el("p", "leise", t("Eine eingetragene Rolle gilt für diese Person und steht neben ihrem Namen.")));
+    for (const person of gespraech.teilnehmer.filter((p) => p.funktion === "diskutant")) {
+      const feld = el("label", "", person.name);
+      const eingabe = el("input");
+      eingabe.value = person.rolle;
+      eingabe.dataset.id = person.id;
+      feld.append(eingabe);
+      form.append(feld);
+    }
   } else {
-    form.append(el("h2", "", "Vorgeschlagene Rollen"), el("p", "leise", "Ändern oder bestätigen."));
+    form.append(el("h2", "", t("Vorgeschlagene Rollen")), el("p", "leise", t("Ändern oder bestätigen.")));
     for (const [id, rolle] of Object.entries(daten.rollen_vorschlag.rollen)) {
       const feld = el("label", "", teilnehmer(id).name);
       const eingabe = el("input");
@@ -354,27 +379,30 @@ function zeichneEingabe() {
       form.append(feld);
     }
   }
-  form.append(el("button", "haupt", art === "antworten" ? "Antworten senden" : "Rollen bestätigen"));
+  form.append(el("button", "haupt", t(art === "antworten" ? "Antworten senden" : "Rollen bestätigen")));
   form.scrollIntoView({ block: "nearest" });
 }
 
 function zeichneStatus() {
   const s = zustand;
-  let phase = PHASEN[s.zustand] || s.zustand;
-  if (s.zustand === "beendet") phase = `Beendet: ${GRUENDE[s.endgrund] || s.endgrund}`;
-  else if (s.wartet_auf) phase += ": deine Eingabe ist gefragt";
-  else if (s.unterbrochen) phase += " (unterbrochen)";
-  else if (s.wunsch === "pause" && s.zustand !== "pausiert") phase += " (Pause folgt)";
-  else if (s.wunsch === "beenden") phase += " (Schlussbericht folgt)";
+  let phase = t(PHASEN[s.zustand] || s.zustand);
+  if (s.zustand === "beendet") phase = t("Beendet: {grund}", { grund: t(GRUENDE[s.endgrund] || s.endgrund) });
+  else if (s.wartet_auf) phase += `: ${t("deine Eingabe ist gefragt")}`;
+  else if (s.unterbrochen) phase += ` (${t("unterbrochen")})`;
+  else if (s.wunsch === "pause" && s.zustand !== "pausiert") phase += ` (${t("Pause folgt")})`;
+  else if (s.wunsch === "beenden") phase += ` (${t("Schlussbericht folgt")})`;
   $("#statuszeile").textContent = [
     phase,
-    `Beitrag ${s.beitraege} von ${s.hoechstzahl}`,
-    `${s.kosten.toFixed(4)} von ${s.kostengrenze.toFixed(2)} USD${gespraech.echt ? "" : " (simuliert)"}`,
+    t("Beitrag {zahl} von {von}", { zahl: s.beitraege, von: s.hoechstzahl }),
+    t("{kosten} von {grenze} USD", { kosten: s.kosten.toFixed(4), grenze: s.kostengrenze.toFixed(2) })
+      + (gespraech.echt ? "" : ` (${t("simuliert")})`),
   ].join(" · ");
 
-  const am = s.am_wort ? `${teilnehmer(s.am_wort).name} schreibt …` : s.laeuft ? "Die Runde arbeitet …" : "";
-  const wartend = s.einwuerfe_wartend.map((t) => ` Dein Einwurf folgt nach diesem Schritt: ${t}`).join("");
-  $("#amwort").textContent = (s.fehler || "") + am + wartend;
+  const am = s.am_wort ? t("{name} schreibt …", { name: mitRolle(teilnehmer(s.am_wort)) })
+    : s.laeuft ? t("Die Runde arbeitet …") : "";
+  const wartend = s.einwuerfe_wartend.map((text) =>
+    ` ${t("Dein Einwurf folgt nach diesem Schritt: {text}", { text })}`).join("");
+  $("#amwort").textContent = (meldung(s.fehler) || "") + am + wartend;
 
   const beendet = s.zustand === "beendet";
   $("#steuerung").hidden = beendet;
@@ -416,13 +444,13 @@ function zeichneNotizen() {
     const n = notizen.get(nr).notiz;
     const kasten = el("div", "notiz");
     if (!n) {
-      kasten.append(el("p", "", "Keine Notiz: Die Antwort war nicht lesbar."));
+      kasten.append(el("p", "", t("Keine Notiz: Die Antwort war nicht lesbar.")));
     } else {
-      kasten.append(el("p", "", `Notiz (nur für dich): ${n.position}`));
-      kasten.append(el("p", "leise", `Sicherheit ${n.sicherheit} von 100`
-        + (n.geaendert ? ` · geändert, Auslöser: ${n.ausloeser || "nicht genannt"}` : "")));
+      kasten.append(el("p", "", t("Notiz (nur für dich): {text}", { text: n.position })));
+      kasten.append(el("p", "leise", t("Sicherheit {wert} von 100", { wert: n.sicherheit })
+        + (n.geaendert ? ` · ${t("geändert, Auslöser: {text}", { text: n.ausloeser || t("nicht genannt") })}` : "")));
       if (n.staerkstes_gegenargument) {
-        kasten.append(el("p", "leise", `Stärkstes Gegenargument: ${n.staerkstes_gegenargument}`));
+        kasten.append(el("p", "leise", t("Stärkstes Gegenargument: {text}", { text: n.staerkstes_gegenargument })));
       }
     }
     block.append(kasten);
@@ -445,8 +473,8 @@ async function eingriff(art, koerper = {}) {
   $("#steuerfehler").textContent = "";
   try {
     if (gespraech.echt && art === "fortsetzen") {
-      if (!await bestaetige(`Fortsetzen ruft wieder kostenpflichtige Modelle auf. Bisher ${
-        zustand.kosten.toFixed(4)} USD, Obergrenze ${zustand.kostengrenze.toFixed(2)} USD.`)) return;
+      if (!await bestaetige(t("Fortsetzen ruft wieder kostenpflichtige Modelle auf. Bisher {kosten} USD, Obergrenze {grenze} USD.",
+        { kosten: zustand.kosten.toFixed(4), grenze: zustand.kostengrenze.toFixed(2) }))) return;
       koerper.bestaetigt = true;
     }
     await api(`/api/gespraeche/${gespraech.id}/${art}`, koerper);
@@ -477,7 +505,8 @@ async function zeigeGespraech(id) {
   gespraech = await api(`/api/gespraeche/${id}`);
   $("#auftrag").textContent = gespraech.auftrag;
   $("#kontext").textContent = gespraech.kontext;
-  $("#hinweise").replaceChildren(...gespraech.hinweise.map((h) => el("p", "programm", h)));
+  $("#hinweise").replaceChildren(...gespraech.hinweise.map((h) => el("p", "programm", meldung(h))));
+  document.title = `${start.name} ${id}`;  // Dateiname beim Speichern als PDF
   $("#eingabe").dataset.art = "";
   $("#eingabe").hidden = true;
   zeichneTisch();
@@ -497,6 +526,7 @@ async function seiteWechseln() {
   strom = null;
   $("#einrichten").hidden = true;
   $("#gespraech").hidden = true;
+  if (start) document.title = start.name;
   $("#statuszeile").textContent = "";
   const anker = location.hash.slice(1);
   const id = Number(anker);
@@ -504,11 +534,18 @@ async function seiteWechseln() {
     if (id) await zeigeGespraech(id);
     else await zeigeEinrichten(Number(anker.replace("neu-", "")) || null);
   } catch (fehler) {
-    $("#statuszeile").textContent = fehler.message;
+    $("#statuszeile").textContent = meldung(fehler.message);
   }
 }
 
 async function beginne() {
+  uebersetzeSeite();
+  $("#sprachwahl").textContent = SPRACHE === "en" ? "Deutsch" : "English";
+  $("#sprachwahl").addEventListener("click", () => {
+    localStorage.setItem("sprache", SPRACHE === "en" ? "de" : "en");
+    location.reload();
+  });
+  $("#pdf").addEventListener("click", () => window.print());
   start = await api("/api/start");
   document.title = start.name;
   $("#titel").textContent = start.name;
@@ -534,9 +571,9 @@ async function beginne() {
   $("#eingabe").addEventListener("submit", (e) => {
     e.preventDefault();
     const art = zustand.wartet_auf;
-    const koerper = art === "antworten"
-      ? { antworten: [...e.target.querySelectorAll("textarea")].map((t) => t.value) }
-      : { rollen: Object.fromEntries([...e.target.querySelectorAll("input")].map((i) => [i.dataset.id, i.value])) };
+    const koerper = { rollen: Object.fromEntries(
+      [...e.target.querySelectorAll("input")].map((i) => [i.dataset.id, i.value])) };
+    if (art === "antworten") koerper.antworten = [...e.target.querySelectorAll("textarea")].map((t) => t.value);
     eingriff(art, koerper);
   });
   window.addEventListener("hashchange", seiteWechseln);
@@ -547,11 +584,11 @@ async function beginne() {
     $("#modelle").replaceChildren(...modelle.map((m) => {
       const option = el("option");
       option.value = m.id;
-      option.label = `Eingabe ${m.ein} / Ausgabe ${m.aus}`;
+      option.label = t("Eingabe {ein} / Ausgabe {aus}", { ein: m.ein, aus: m.aus });
       return option;
     }));
   } catch (fehler) {
-    $("#preisinfo").textContent = "Die Modellliste von OpenRouter ist gerade nicht abrufbar. Die Simulation geht trotzdem.";
+    $("#preisinfo").textContent = t("Die Modellliste von OpenRouter ist gerade nicht abrufbar. Die Simulation geht trotzdem.");
   }
 }
 

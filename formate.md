@@ -4,7 +4,7 @@ Ergänzt das Regelwerk um die Phasen, für die es kein Format vorgibt. Das Progr
 
 ## rueckfragen
 
-Antworte nur mit JSON. Höchstens zwei Fragen, bei Klarheit eine leere Liste.
+Antworte nur mit JSON. Höchstens zwei Fragen, bei Klarheit eine leere Liste. Frag nicht nach Rollen: Die legt der Auftraggeber in eigenen Feldern fest.
 
 ```json
 {"fragen": ["..."]}
@@ -36,7 +36,7 @@ Schlag für jeden genannten Teilnehmer eine Rolle vor. Antworte nur mit JSON. Di
 
 ## buendeln
 
-Fasse die Rückfragen zusammen. Antworte nur mit JSON, höchstens fünf Fragen.
+Fasse die Rückfragen zusammen. Antworte nur mit JSON, höchstens fünf Fragen. Streiche Fragen nach Rollen: Die legt der Auftraggeber in eigenen Feldern fest.
 
 ```json
 {"fragen": ["..."]}

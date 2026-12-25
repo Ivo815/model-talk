@@ -101,3 +101,21 @@ a.knopf { color: inherit; text-decoration: none; border: 1px solid var(--rand); 
 .knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 dialog { max-width: 28rem; border: 1px solid var(--rand); border-radius: 8px; background: var(--flaeche); color: var(--schrift); }
 dialog p { white-space: pre-line; }
+
+#sprachwahl { padding: 0 0.6rem; font-size: 0.85rem; }
+
+/* Druckansicht für «Als PDF speichern» */
+@media print {
+  :root { color-scheme: light; --grund: #fff; --flaeche: #fff; --schrift: #000; --leise: #55555a;
+    --rand: #ccc; --frage: #fff6d6; --auftraggeber: #e8f0fe; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { font-size: 11pt; }
+  header { position: static; border-bottom: none; padding: 0; }
+  #statuszeile { font-size: 9pt; }
+  #sprachwahl, #werkzeuge, #steuerung, #eingabe, #amwort, .notizknopf { display: none !important; }
+  main, #gespraech.breit { max-width: none; padding: 0; }
+  .breit #spalten { display: block; }
+  .breit #sicherheit, #sicherheit { position: static; max-height: none; overflow: visible; break-inside: avoid; }
+  article, .notiz { break-inside: avoid; }
+  article h3 { break-after: avoid; }
+}

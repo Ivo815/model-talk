@@ -234,6 +234,21 @@ class Oberflaeche(unittest.TestCase):
         unbekannt = self.client.post("/api/gespraeche", json={**vorlage, "uebernehme_von": 999})
         self.assertEqual(unbekannt.status_code, 404)
 
+    def test_rollen_bei_den_rueckfragen_eintragen(self):
+        gid = self.starte(rollen_modus="keine")
+        self.warte(gid, lambda s: s["wartet_auf"] == "antworten")
+        ids = [t["id"] for t in self.client.get(f"/api/gespraeche/{gid}").json()["teilnehmer"]
+               if t["funktion"] == "diskutant"]
+        antwort = self.client.post(f"/api/gespraeche/{gid}/antworten",
+                                   json={"antworten": ["", ""], "rollen": {ids[0]: "Gewerkschaft", "leitung": "x", ids[1]: " "}})
+        self.assertEqual(antwort.status_code, 200)
+        self.warte(gid, lambda s: s["zustand"] == "beendet" and not s["laeuft"])
+        rollen = {t["id"]: t["rolle"] for t in self.client.get(f"/api/gespraeche/{gid}").json()["teilnehmer"]}
+        self.assertEqual(rollen[ids[0]], "Gewerkschaft")
+        self.assertFalse(rollen[ids[1]])
+        self.assertFalse(rollen["leitung"])
+        self.assertIn("Gewerkschaft", self.client.get(f"/api/gespraeche/{gid}/export").text)
+
     def test_besetzung_bleibt_bis_zum_loeschen(self):
         besetzung = {"diskutanten": [{"modell": "a/modell-5.5", "name": "Ada"}, {"modell": "b/modell-2", "name": ""}],
                      "leitung": {"modell": "c/leitung-1", "name": ""}}

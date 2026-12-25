@@ -24,6 +24,12 @@ Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen
 
 «Besetzung merken» speichert die Plätze mit Namen und Modell samt Leitung. Neue Gespräche beginnen damit, bis du die gemerkte Besetzung löschst. Rollen und Grenzen werden nicht gespeichert.
 
+Oben rechts wechselst du zwischen Deutsch und Englisch. Übersetzt wird nur die Oberfläche. Die Modelle richten sich weiter nach dem deutschen Regelwerk, und der Markdown-Export bleibt deutsch.
+
+Rollen vergibst du im Feld «Rollen» beim Einrichten oder zusammen mit den Antworten auf die Rückfragen. Sie stehen neben dem Namen.
+
+«Als PDF speichern» öffnet den Druckdialog des Browsers; dort «Als PDF speichern» wählen. Gedruckt wird, was auf der Seite steht, also die Notizen nur, wenn sie eingeblendet sind.
+
 ## Mitlesen und auswerten
 
 Die verdeckten Notizen sind anfangs ausgeblendet. «Notizen und Sicherheitsverlauf anzeigen» blendet beides ein; der Knopf «Notiz» öffnet eine einzelne. Die Sicherheit ist eine Selbstauskunft der Modelle.

@@ -185,6 +185,11 @@ class Dienst:
             if self.wartet_auf(gid) != "antworten":
                 raise Eingabefehler("Im Moment werden keine Antworten erwartet.")
             ablauf.beantworte(daten.get("antworten", []))
+            ids = {t["id"] for t in ablauf.diskutanten}
+            rollen = {k: str(v).strip() for k, v in daten.get("rollen", {}).items()
+                      if k in ids and str(v).strip()}
+            if rollen:
+                ablauf.rollen_bestaetigen(rollen)
             await self.starte(gid)
         else:
             raise Eingabefehler("Unbekannter Eingriff.")

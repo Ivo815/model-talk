@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title></title>
   <link rel="stylesheet" href="/static/stil.css">
+  <script src="/static/sprache.js" defer></script>
   <script src="/static/verlauf.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
@@ -12,6 +13,7 @@
   <header>
     <a href="#" id="titel"></a>
     <div id="statuszeile" role="status"></div>
+    <button type="button" id="sprachwahl"></button>
   </header>
 
   <main id="einrichten" hidden>
@@ -81,6 +83,7 @@
     <ul id="tisch"></ul>
     <div id="werkzeuge" class="knoepfe">
       <label class="zeile"><input type="checkbox" id="mitnotizen"> Notizen und Sicherheitsverlauf anzeigen</label>
+      <button type="button" id="pdf">Als PDF speichern</button>
       <a id="export" class="knopf" download>Als Markdown exportieren</a>
       <a id="neustart" class="knopf">Neu starten mit diesen Einstellungen</a>
     </div>
