@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-APP_NAME = "Modell-Talk"  # einzige Stelle für den angezeigten Namen
+APP_NAME = "Model-Talk"  # einzige Stelle für den angezeigten Namen
 
 WURZEL = Path(__file__).resolve().parent.parent
 REGELWERK = WURZEL / "modellrunde-regelwerk-v1_20261225.md"

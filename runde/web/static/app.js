@@ -19,6 +19,8 @@ let daten = {};
 let notizen = new Map();   // Ereignisnummer -> Notiz
 let offeneNotizen = new Set();
 let quelle = null;         // Gespräch, dessen Einstellungen im Formular stehen
+let gefuellt = false;      // Entwurf bleibt beim Wechsel zwischen den Reitern erhalten
+const REITER = ["neu", "einstellungen", "verlauf", "hilfe"];
 
 function el(art, klasse, text) {
   const knoten = document.createElement(art);
@@ -92,17 +94,45 @@ function rollenWeitergeben() {
   felder.forEach((f, i) => { f.value = rollen[(i + rollen.length - 1) % rollen.length]; });
 }
 
+// Auf dem Reiter «Einstellungen» Geändertes bleibt im Browser gespeichert.
+function eigeneVorgaben() {
+  try { return JSON.parse(localStorage.getItem("einstellungen")) || {}; } catch { return {}; }
+}
+
+function setzeEinstellungen(werte) {
+  const felder = $("#formular").elements;
+  for (const feld of Object.keys(start.vorgaben)) {
+    if (typeof start.vorgaben[feld] === "boolean") felder[feld].checked = werte[feld];
+    else felder[feld].value = werte[feld];
+  }
+  zeigeGrenzen();
+}
+
+function zeigeGrenzen() {
+  const felder = $("#formular").elements;
+  $("#grenzenkurz").textContent = t("Kostengrenze {betrag} USD, höchstens {zahl} Beiträge je Person.",
+    { betrag: Number(felder.kostengrenze.value).toFixed(2), zahl: felder.beitraege_pro_kopf.value });
+}
+
+function merkeEinstellungen(ereignis) {
+  const feld = ereignis.target.name;
+  if (!(feld in start.vorgaben) || !ereignis.target.closest("[data-seite=einstellungen]")) return;
+  zeigeGrenzen();
+  if (quelle) return;  // Werte eines Neustarts überschreiben die eigenen nicht
+  const { einstellungen } = einrichtung();
+  const gemerkt = eigeneVorgaben();
+  gemerkt[feld] = einstellungen[feld];
+  if (ereignis.target.checkValidity()) localStorage.setItem("einstellungen", JSON.stringify(gemerkt));
+}
+
 // Formular mit den Vorgaben oder mit den Einstellungen eines früheren Gesprächs füllen.
 function fuelle(vorlage) {
   const form = $("#formular");
   form.reset();
   $("#meldung").textContent = "";
   $("#plaetze").replaceChildren();
-  const einstellungen = { ...start.vorgaben, ...(vorlage ? vorlage.einstellungen : {}) };
-  for (const feld of Object.keys(start.vorgaben)) {
-    if (typeof start.vorgaben[feld] === "boolean") form.elements[feld].checked = einstellungen[feld];
-    else form.elements[feld].value = einstellungen[feld];
-  }
+  // Rollenart gehört zum Gespräch, nicht zu den gemerkten Einstellungen.
+  setzeEinstellungen({ ...start.vorgaben, ...(vorlage ? vorlage.einstellungen : eigeneVorgaben()) });
   // Ohne Vorlage gilt die gemerkte Besetzung.
   const gemerkt = vorlage ? null : start.besetzung;
   const sitze = vorlage ? vorlage.diskutanten : gemerkt ? gemerkt.diskutanten : [{}, {}, {}];
@@ -196,6 +226,7 @@ async function starten(ereignis) {
       eingaben.bestaetigt = true;
     }
     const { id } = await api("/api/gespraeche", eingaben);
+    gefuellt = false;
     location.hash = String(id);
   } catch (fehler) {
     $("#meldung").textContent = fehler.message;
@@ -204,9 +235,10 @@ async function starten(ereignis) {
   }
 }
 
-async function zeigeEinrichten(vorlageId) {
+async function zeigeEinrichten(reiter, vorlageId) {
   start = await api("/api/start");
-  const vorlage = vorlageId ? await api(`/api/gespraeche/${vorlageId}/vorlage`) : null;
+  const neuFuellen = !gefuellt || (vorlageId && vorlageId !== quelle);
+  const vorlage = neuFuellen && vorlageId ? await api(`/api/gespraeche/${vorlageId}/vorlage`) : null;
   const liste = $("#archiv ul");
   liste.replaceChildren(...start.gespraeche.map((g) => {
     const verweis = el("a", "", g.auftrag);
@@ -217,19 +249,23 @@ async function zeigeEinrichten(vorlageId) {
     eintrag.append(verweis, el("span", "leise", ` ${datum} · ${stand} · ${g.kosten.toFixed(4)} USD`));
     return eintrag;
   }));
-  $("#archiv").hidden = Boolean(vorlage) || !start.gespraeche.length;
-  $("#vorlageinfo").hidden = !vorlage;
-  $("#vorlageinfo").textContent = vorlage
-    ? t("Einstellungen aus Gespräch {nr}. Es gilt das aktuelle Regelwerk.", { nr: vorlageId })
-    : "";
-  quelle = vorlage ? vorlageId : null;
-  const anzahl = vorlage ? vorlage.rueckfragen : null;
-  $("#uebernahme").hidden = anzahl === null;
-  $("#uebernehmen").checked = anzahl !== null;
-  $("#uebernahme span").textContent = anzahl
-    ? t("Rückfragen samt Antworten übernehmen ({zahl}). Sonst werden sie neu gestellt.", { zahl: anzahl })
-    : t("Ohne Rückfragen starten wie damals. Sonst werden sie neu gestellt.");
-  fuelle(vorlage);
+  $("#keine").hidden = Boolean(start.gespraeche.length);
+  if (neuFuellen) {
+    $("#vorlageinfo").hidden = !vorlage;
+    $("#vorlageinfo span").textContent = vorlage
+      ? t("Einstellungen aus Gespräch {nr}. Es gilt das aktuelle Regelwerk.", { nr: vorlageId })
+      : "";
+    quelle = vorlage ? vorlageId : null;
+    const anzahl = vorlage ? vorlage.rueckfragen : null;
+    $("#uebernahme").hidden = anzahl === null;
+    $("#uebernehmen").checked = anzahl !== null;
+    $("#uebernahme span").textContent = anzahl
+      ? t("Rückfragen samt Antworten übernehmen ({zahl}). Sonst werden sie neu gestellt.", { zahl: anzahl })
+      : t("Ohne Rückfragen starten wie damals. Sonst werden sie neu gestellt.");
+    fuelle(vorlage);
+    gefuellt = true;
+  }
+  document.querySelectorAll("[data-seite]").forEach((seite) => { seite.hidden = seite.dataset.seite !== reiter; });
   $("#einrichten").hidden = false;
   window.scrollTo(0, 0);
 }
@@ -530,9 +566,14 @@ async function seiteWechseln() {
   $("#statuszeile").textContent = "";
   const anker = location.hash.slice(1);
   const id = Number(anker);
+  const reiter = REITER.includes(anker) ? anker : "neu";
+  document.querySelectorAll("#reiter a").forEach((a) => {
+    if (!id && a.dataset.reiter === reiter) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   try {
     if (id) await zeigeGespraech(id);
-    else await zeigeEinrichten(Number(anker.replace("neu-", "")) || null);
+    else await zeigeEinrichten(reiter, Number(anker.replace("neu-", "")) || null);
   } catch (fehler) {
     $("#statuszeile").textContent = meldung(fehler.message);
   }
@@ -561,6 +602,30 @@ async function beginne() {
   $("#simulation").addEventListener("change", plaetzeAnpassen);
   form.elements.rollen_modus.addEventListener("change", plaetzeAnpassen);
   form.addEventListener("submit", starten);
+  form.addEventListener("change", merkeEinstellungen);
+  // Enter in einem Feld der Einstellungen soll kein Gespräch starten.
+  $("[data-seite=einstellungen]").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+  });
+  // Ungültige Werte auf dem anderen Reiter sichtbar machen.
+  form.addEventListener("invalid", (e) => {
+    if (e.target.closest("[data-seite=einstellungen]") && location.hash !== "#einstellungen") {
+      location.hash = "einstellungen";
+    }
+  }, true);
+  $("#zuruecksetzen").addEventListener("click", () => {
+    localStorage.removeItem("einstellungen");
+    setzeEinstellungen({ ...start.vorgaben, rollen_modus: form.elements.rollen_modus.value });
+  });
+  $("#verwerfen").addEventListener("click", () => {
+    gefuellt = false;
+    if (location.hash) location.hash = "";
+    else seiteWechseln();
+  });
+  document.querySelectorAll("[data-sprache]").forEach((b) => {
+    b.hidden = b.dataset.sprache !== SPRACHE;
+    b.lang = b.dataset.sprache;
+  });
   $("#einwurfform").addEventListener("submit", async (e) => {
     e.preventDefault();
     const feld = $("#einwurf");

@@ -17,7 +17,11 @@ header {
   justify-content: space-between; padding: 0.7rem 1.2rem; background: var(--flaeche);
   border-bottom: 1px solid var(--rand);
 }
-header a { font-weight: 600; color: inherit; text-decoration: none; }
+#titel { font-weight: 600; color: inherit; text-decoration: none; }
+#reiter { display: flex; flex-wrap: wrap; gap: 1rem; margin-right: auto; }
+#reiter a { color: var(--leise); text-decoration: none; border-bottom: 2px solid transparent; }
+#reiter a[aria-current] { color: inherit; border-color: var(--akzent); }
+#einleitung a { color: var(--akzent); }
 #statuszeile { color: var(--leise); font-variant-numeric: tabular-nums; }
 main { max-width: 46rem; margin: 0 auto; padding: 1.2rem; }
 h1 { font-size: 1.3rem; }
@@ -112,7 +116,7 @@ dialog p { white-space: pre-line; }
   body { font-size: 11pt; }
   header { position: static; border-bottom: none; padding: 0; }
   #statuszeile { font-size: 9pt; }
-  #sprachwahl, #werkzeuge, #steuerung, #eingabe, #amwort, .notizknopf { display: none !important; }
+  #reiter, #sprachwahl, #werkzeuge, #steuerung, #eingabe, #amwort, .notizknopf { display: none !important; }
   main, #gespraech.breit { max-width: none; padding: 0; }
   .breit #spalten { display: block; }
   .breit #sicherheit, #sicherheit { position: static; max-height: none; overflow: visible; break-inside: avoid; }

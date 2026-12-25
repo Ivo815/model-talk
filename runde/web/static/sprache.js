@@ -5,6 +5,21 @@ const SPRACHE = localStorage.getItem("sprache") === "en" ? "en" : "de";
 const DATUMSFORMAT = SPRACHE === "en" ? "en-GB" : "de-CH";
 
 const EN = {
+  // Reiter und Kurztext
+  "Neues Gespräch": "New conversation",
+  "Einstellungen": "Settings",
+  "Verlauf": "History",
+  "Hilfe": "Help",
+  "Mehrere Sprachmodelle diskutieren deine Frage, du liest live mit. So geht es: Auftrag eintragen, Modelle wählen, Gespräch starten. Danach beantwortest du kurze Rückfragen.":
+    "Several language models discuss your question while you follow live. How it works: enter a task, choose models, start the conversation. Then answer a few short questions.",
+  "Mehr in der Hilfe": "More in Help",
+  "Leeres Formular": "Empty form",
+  "Noch keine Gespräche.": "No conversations yet.",
+  "Diese Werte merkt sich der Browser für neue Gespräche.": "Your browser remembers these values for new conversations.",
+  "Auf Vorgaben zurücksetzen": "Reset to defaults",
+  "Kostengrenze {betrag} USD, höchstens {zahl} Beiträge je Person.":
+    "Cost limit {betrag} USD, at most {zahl} contributions per person.",
+
   // Einrichten
   "Frühere Gespräche": "Earlier conversations",
   "Auftrag": "Task",

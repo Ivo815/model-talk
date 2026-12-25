@@ -12,18 +12,22 @@
 <body>
   <header>
     <a href="#" id="titel"></a>
+    <nav id="reiter">
+      <a href="#" data-reiter="neu">Neues Gespräch</a>
+      <a href="#einstellungen" data-reiter="einstellungen">Einstellungen</a>
+      <a href="#verlauf" data-reiter="verlauf">Verlauf</a>
+      <a href="#hilfe" data-reiter="hilfe">Hilfe</a>
+    </nav>
     <div id="statuszeile" role="status"></div>
     <button type="button" id="sprachwahl"></button>
   </header>
 
   <main id="einrichten" hidden>
-    <section id="archiv" hidden>
-      <h2>Frühere Gespräche</h2>
-      <ul></ul>
-    </section>
-    <p id="vorlageinfo" class="leise" hidden></p>
-    <label class="zeile" id="uebernahme" hidden><input type="checkbox" id="uebernehmen"> <span></span></label>
     <form id="formular">
+    <section data-seite="neu">
+    <p id="einleitung">Mehrere Sprachmodelle diskutieren deine Frage, du liest live mit. So geht es: Auftrag eintragen, Modelle wählen, Gespräch starten. Danach beantwortest du kurze Rückfragen. <a href="#hilfe">Mehr in der Hilfe</a></p>
+    <p id="vorlageinfo" class="leise" hidden><span></span> <button type="button" id="verwerfen">Leeres Formular</button></p>
+    <label class="zeile" id="uebernahme" hidden><input type="checkbox" id="uebernehmen"> <span></span></label>
       <label>Auftrag
         <textarea name="auftrag" rows="3" required></textarea>
       </label>
@@ -55,6 +59,12 @@
       <p id="merkinfo" class="leise" role="status"></p>
       <p id="preisinfo" class="leise">Kennung eintippen; die Liste mit Preisen (USD je Million Tokens) kommt von OpenRouter.</p>
 
+      <p id="grenzenkurz" class="leise"></p>
+      <p id="meldung" class="fehler" role="alert"></p>
+      <button type="submit" class="haupt">Gespräch starten</button>
+    </section>
+    <section data-seite="einstellungen" hidden>
+      <p class="leise">Diese Werte merkt sich der Browser für neue Gespräche.</p>
       <h2>Grenzen</h2>
       <div class="raster">
         <label>Höchstens Beiträge je Person <input type="number" name="beitraege_pro_kopf" min="1" max="50"></label>
@@ -72,9 +82,50 @@
       <label class="zeile"><input type="checkbox" name="ohne_datenspeicherung"> Nur Anbieter, die Eingaben nicht speichern</label>
       <label class="zeile"><input type="checkbox" name="modelle_sichtbar"> Teilnehmer und Leitung erfahren, welches Modell hinter einem Namen steckt</label>
 
-      <p id="meldung" class="fehler" role="alert"></p>
-      <button type="submit" class="haupt">Gespräch starten</button>
+      <div class="knoepfe"><button type="button" id="zuruecksetzen">Auf Vorgaben zurücksetzen</button></div>
+    </section>
     </form>
+
+    <section data-seite="verlauf" id="archiv" hidden>
+      <h2>Frühere Gespräche</h2>
+      <p id="keine" class="leise">Noch keine Gespräche.</p>
+      <ul></ul>
+    </section>
+
+    <section data-seite="hilfe" hidden>
+      <div data-sprache="de">
+        <h2>Ein Gespräch starten</h2>
+        <ol>
+          <li>Unter «Auftrag» deine Frage eintragen. Unter «Kontext» steht, was die Modelle dazu wissen sollen.</li>
+          <li>Unter «Am Tisch» mindestens zwei Modelle wählen und eines für die Leitung. «Besetzung merken» speichert die Auswahl.</li>
+          <li>«Gespräch starten». Bei echten Modellen nennt die App zuerst die geschätzten Kosten und fragt nach.</li>
+          <li>Rückfragen beantworten oder leer lassen. Dort kannst du auch Rollen eintragen.</li>
+        </ol>
+        <p>Mit «Simulation» probierst du den Ablauf ohne Kosten aus. Die Beiträge sind dann feste Textbausteine.</p>
+        <h2>Während des Gesprächs</h2>
+        <p>Du kannst einen Einwurf schreiben, pausieren, fortsetzen, mit Schlussbericht beenden oder sofort abbrechen. «Notizen und Sicherheitsverlauf anzeigen» zeigt, was die Modelle verdeckt notieren und wann sie ihre Meinung ändern.</p>
+        <h2>Nachher</h2>
+        <p>Unter «Verlauf» findest du jedes Gespräch wieder. Du kannst es als PDF oder Markdown speichern oder mit denselben Einstellungen neu starten.</p>
+        <h2>Einstellungen und Kosten</h2>
+        <p>Unter «Einstellungen» legst du fest, wie lang die Beiträge sind, wie viele es höchstens gibt und was ein Gespräch höchstens kosten darf. Ein günstiges Modell als Leitung spart am meisten, weil sie vor jedem Beitrag den ganzen Verlauf liest. Echte Gespräche brauchen einen OpenRouter-Schlüssel in der Datei .env und Guthaben bei OpenRouter.</p>
+      </div>
+      <div data-sprache="en">
+        <h2>Starting a conversation</h2>
+        <ol>
+          <li>Enter your question under “Task”. “Context” holds what the models should know about it.</li>
+          <li>Under “At the table”, choose at least two models and one facilitator. “Remember line-up” saves the choice.</li>
+          <li>“Start conversation”. With real models the app first shows the estimated cost and asks you.</li>
+          <li>Answer the clarifying questions or leave them empty. You can also assign roles there.</li>
+        </ol>
+        <p>“Simulation” lets you try the process at no cost. The contributions are then fixed text blocks.</p>
+        <h2>During the conversation</h2>
+        <p>You can interject, pause, resume, end with a final report or abort at once. “Show notes and confidence chart” reveals the models' hidden notes and when they change their mind.</p>
+        <h2>Afterwards</h2>
+        <p>Every conversation is listed under “History”. Save it as PDF or Markdown, or restart it with the same settings.</p>
+        <h2>Settings and cost</h2>
+        <p>“Settings” controls how long contributions are, how many there can be and what a conversation may cost at most. A cheap facilitator model saves the most, because it reads the whole conversation before every contribution. Real conversations need an OpenRouter key in the .env file and credit at OpenRouter. The models currently discuss in German.</p>
+      </div>
+    </section>
   </main>
 
   <main id="gespraech" hidden>

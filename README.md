@@ -1,4 +1,4 @@
-# Modell-Talk
+# Model-Talk
 
 Stand: alle vier Bauschritte. Mehrere Sprachmodelle diskutieren über einen Auftrag, du liest live mit.
 
@@ -20,9 +20,11 @@ Starten, dann http://127.0.0.1:8765 im Browser öffnen:
 .venv/bin/python -m runde.web.server
 ```
 
-Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen nennt die Oberfläche vor dem Start die geschätzten Kosten und fragt nach. Der Server nimmt nur Anfragen von diesem Rechner an. Beenden mit Ctrl+C; offene Gespräche lassen sich danach auf der Startseite fortsetzen.
+Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen nennt die Oberfläche vor dem Start die geschätzten Kosten und fragt nach. Der Server nimmt nur Anfragen von diesem Rechner an. Beenden mit Ctrl+C; offene Gespräche lassen sich danach unter «Verlauf» fortsetzen.
 
-«Besetzung merken» speichert die Plätze mit Namen und Modell samt Leitung. Neue Gespräche beginnen damit, bis du die gemerkte Besetzung löschst. Rollen und Grenzen werden nicht gespeichert.
+Oben liegen vier Reiter: «Neues Gespräch», «Einstellungen» (Grenzen und Datenschutz, vom Browser gemerkt), «Verlauf» und «Hilfe».
+
+«Besetzung merken» speichert die Plätze mit Namen und Modell samt Leitung. Neue Gespräche beginnen damit, bis du die gemerkte Besetzung löschst. Rollen gehören nicht dazu.
 
 Oben rechts wechselst du zwischen Deutsch und Englisch. Übersetzt wird nur die Oberfläche. Die Modelle richten sich weiter nach dem deutschen Regelwerk, und der Markdown-Export bleibt deutsch.
 
@@ -34,7 +36,7 @@ Rollen vergibst du im Feld «Rollen» beim Einrichten oder zusammen mit den Antw
 
 Die verdeckten Notizen sind anfangs ausgeblendet. «Notizen und Sicherheitsverlauf anzeigen» blendet beides ein; der Knopf «Notiz» öffnet eine einzelne. Die Sicherheit ist eine Selbstauskunft der Modelle.
 
-Frühere Gespräche stehen auf der Startseite. Jedes lässt sich als Markdown exportieren (mit Notizen, wenn sie gerade eingeblendet sind) und mit denselben Einstellungen neu starten. «Rollen um einen Platz weitergeben» tauscht dabei die Rollen unter den Modellen. Die früheren Rückfragen samt Antworten werden übernommen, solange das Häkchen gesetzt ist; wenn du Auftrag oder Kontext änderst, nimm es besser weg. Es gilt das aktuelle Regelwerk.
+Frühere Gespräche stehen unter «Verlauf». Jedes lässt sich als Markdown exportieren (mit Notizen, wenn sie gerade eingeblendet sind) und mit denselben Einstellungen neu starten. «Rollen um einen Platz weitergeben» tauscht dabei die Rollen unter den Modellen. Die früheren Rückfragen samt Antworten werden übernommen, solange das Häkchen gesetzt ist; wenn du Auftrag oder Kontext änderst, nimm es besser weg. Es gilt das aktuelle Regelwerk.
 
 ## Konsole
 
