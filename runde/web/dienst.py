@@ -84,7 +84,8 @@ class Dienst:
             if meldungen:
                 raise Eingabefehler(" ".join(meldungen))
             schaetzung = openrouter.schaetze_gespraech(
-                modelle, diskutanten, leitung, daten["einstellungen"]["beitraege_pro_kopf"])
+                modelle, diskutanten, leitung, daten["einstellungen"]["beitraege_pro_kopf"],
+                len(daten.get("auftrag", "")) + len(daten.get("kontext", "")))
         return {"echt": echt, "schaetzung": schaetzung, "hinweise": hinweise(alle)}
 
     async def neu(self, daten):

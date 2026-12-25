@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import config
+from . import dateien
 from .dienst import Dienst, Eingabefehler
 
 STATISCH = Path(__file__).parent / "static"
@@ -48,6 +49,11 @@ class Sitz(BaseModel):
 class Besetzung(BaseModel):
     diskutanten: list[Sitz] = Field(min_length=2, max_length=20)
     leitung: Sitz
+
+
+class Datei(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    daten: str = Field(max_length=14_000_000)  # Base64 von höchstens 10 MB
 
 
 class Einrichtung(BaseModel):
@@ -124,6 +130,10 @@ def erstelle_app(db_pfad=str(config.DATENBANK), transport=None, simulationspause
     async def vergiss():
         dienst().speicher.merke("besetzung", None)
         return {}
+
+    @app.post("/api/datei")
+    async def datei(anhang: Datei):
+        return {"text": await asyncio.to_thread(dateien.text_aus, anhang.name, anhang.daten)}
 
     @app.get("/api/modelle")
     async def modelle():

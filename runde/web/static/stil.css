@@ -17,7 +17,8 @@ header {
   justify-content: space-between; padding: 0.7rem 1.2rem; background: var(--flaeche);
   border-bottom: 1px solid var(--rand);
 }
-#titel { font-weight: 600; color: inherit; text-decoration: none; }
+header { align-items: center; }
+#titel img { display: block; border-radius: 4px; background: #fff; }  /* weisser Grund auch im dunklen Modus */
 #reiter { display: flex; flex-wrap: wrap; gap: 1rem; margin-right: auto; }
 #reiter a { color: var(--leise); text-decoration: none; border-bottom: 2px solid transparent; }
 #reiter a[aria-current] { color: inherit; border-color: var(--akzent); }
@@ -44,6 +45,8 @@ button.haupt { background: var(--akzent); border-color: var(--akzent); color: va
 .fehler { color: var(--fehler); white-space: pre-line; }
 .fehler:empty { display: none; }
 
+.anhang { align-items: center; }
+#kontext { white-space: pre-wrap; max-height: 9rem; overflow: auto; }
 #tisch { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 #tisch li { border-left: 4px solid var(--farbe, var(--rand)); padding: 0 0.6rem; }
 #tisch span { display: block; }
@@ -120,6 +123,7 @@ dialog p { white-space: pre-line; }
   main, #gespraech.breit { max-width: none; padding: 0; }
   .breit #spalten { display: block; }
   .breit #sicherheit, #sicherheit { position: static; max-height: none; overflow: visible; break-inside: avoid; }
+  #kontext { max-height: none; overflow: visible; }
   article, .notiz { break-inside: avoid; }
   article h3 { break-after: avoid; }
 }

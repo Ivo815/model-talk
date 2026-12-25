@@ -108,10 +108,11 @@ def pruefe_modelle(modelle, ids):
     return meldungen
 
 
-def schaetze_gespraech(modelle, diskutanten, leitung, beitraege_pro_kopf):
+def schaetze_gespraech(modelle, diskutanten, leitung, beitraege_pro_kopf, zeichen=0):
     """Grobe Schätzung eines Gesprächs in USD, mit einer Abstimmung."""
     n = len(diskutanten)
-    verlauf = 2500 + 250 * n * beitraege_pro_kopf // 2  # mittlere Länge der Eingabe in Tokens
+    # Mittlere Länge der Eingabe in Tokens; Auftrag und Kontext gehen bei jedem Aufruf mit.
+    verlauf = 2500 + 250 * n * beitraege_pro_kopf // 2 + zeichen // 4
 
     def aufruf(mid, ausgabe):
         ein, aus, fest = preise(modelle[mid])

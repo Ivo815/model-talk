@@ -24,6 +24,8 @@ Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen
 
 Oben liegen vier Reiter: «Neues Gespräch», «Einstellungen» (Grenzen und Datenschutz, vom Browser gemerkt), «Verlauf» und «Hilfe».
 
+«Datei einfügen» übernimmt den Text aus PDF-, Text- und Markdown-Dateien in den Kontext (höchstens 10 MB, 200 Seiten). Die Datei selbst wird nicht gespeichert, der Text schon, und er geht an alle beteiligten Anbieter. Nach einem Update einmal `.venv/bin/pip install -r requirements.txt` ausführen.
+
 «Besetzung merken» speichert die Plätze mit Namen und Modell samt Leitung. Neue Gespräche beginnen damit, bis du die gemerkte Besetzung löschst. Rollen gehören nicht dazu.
 
 Oben rechts wechselst du zwischen Deutsch und Englisch. Übersetzt wird nur die Oberfläche. Die Modelle richten sich weiter nach dem deutschen Regelwerk, und der Markdown-Export bleibt deutsch.

@@ -1,4 +1,5 @@
 """Weboberfläche, nur mit simulierten Modellen und ohne Netz."""
+import base64
 import json
 import tempfile
 import time
@@ -9,6 +10,7 @@ try:
     import httpx
     from fastapi.testclient import TestClient
 
+    from runde.modelle import openrouter
     from runde.web.server import erstelle_app
 except ImportError:
     erstelle_app = None
@@ -28,6 +30,23 @@ def kein_netz(request):
 
 
 @unittest.skipUnless(erstelle_app, "Webpakete fehlen: mit .venv/bin/python testen")
+def kleine_pdf(text):
+    strom = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objekte = [b"<< /Type /Catalog /Pages 2 0 R >>",
+               b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+               b"/Resources << /Font << /F1 5 0 R >> >> >>",
+               b"<< /Length %d >>\nstream\n%s\nendstream" % (len(strom), strom),
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    pdf, stellen = b"%PDF-1.4\n", []
+    for nr, inhalt in enumerate(objekte, 1):
+        stellen.append(len(pdf))
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (nr, inhalt)
+    tabelle = b"".join(b"%010d 00000 n \n" % s for s in stellen)
+    return pdf + (b"xref\n0 6\n0000000000 65535 f \n%strailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF"
+                  % (tabelle, len(pdf)))
+
+
 class Oberflaeche(unittest.TestCase):
     pause = 0.0
 
@@ -248,6 +267,24 @@ class Oberflaeche(unittest.TestCase):
         self.assertFalse(rollen[ids[1]])
         self.assertFalse(rollen["leitung"])
         self.assertIn("Gewerkschaft", self.client.get(f"/api/gespraeche/{gid}/export").text)
+
+    def test_text_aus_dateien(self):
+        def lade(name, inhalt):
+            return self.client.post("/api/datei", json={"name": name, "daten": base64.b64encode(inhalt).decode()})
+
+        self.assertEqual(lade("a.md", "# Grüße\r\nZeile".encode()).json()["text"], "# Grüße\nZeile")
+        self.assertEqual(lade("a.TXT", "Zürich".encode("cp1252")).json()["text"], "Zürich")
+        self.assertEqual(lade("a.pdf", kleine_pdf("Hallo aus der PDF")).json()["text"], "Hallo aus der PDF")
+        for name, inhalt in (("a.docx", b"x"), ("a.txt", b"\x00\x01"), ("a.txt", b"  "), ("a.pdf", b"kein pdf"),
+                             ("a.pdf", kleine_pdf("")), ("a.txt", b"x" * 200_001)):
+            antwort = lade(name, inhalt)
+            self.assertEqual(antwort.status_code, 400, name)
+            self.assertTrue(antwort.json()["fehler"])
+
+    def test_schaetzung_beruecksichtigt_den_kontext(self):
+        modelle = {m: {"id": m, "pricing": {"prompt": "0.000003", "completion": "0.000015"}} for m in ("a/x", "b/y")}
+        ohne, mit = (openrouter.schaetze_gespraech(modelle, ["a/x", "b/y"], "a/x", 8, z) for z in (0, 40_000))
+        self.assertGreater(mit, ohne + 0.5)
 
     def test_besetzung_bleibt_bis_zum_loeschen(self):
         besetzung = {"diskutanten": [{"modell": "a/modell-5.5", "name": "Ada"}, {"modell": "b/modell-2", "name": ""}],

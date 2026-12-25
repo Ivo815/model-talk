@@ -154,6 +154,8 @@ function fuelle(vorlage) {
     });
     form.elements.leitung.value = gemerkt.leitung.modell;
   }
+  zeigeKontextgroesse();
+  $("#dateifehler").textContent = "";
   $("#vergessen").hidden = !start.besetzung;
   $("#merkinfo").textContent = gemerkt ? t("Gemerkte Besetzung eingesetzt.") : "";
   plaetzeAnpassen();
@@ -205,6 +207,41 @@ async function vergissBesetzung() {
     $("#merkinfo").textContent = t("Gelöscht. Neue Gespräche beginnen mit leeren Plätzen.");
   } catch (fehler) {
     $("#merkinfo").textContent = fehler.message;
+  }
+}
+
+// Grobe Schätzung: rund vier Zeichen je Token.
+function zeigeKontextgroesse() {
+  const tokens = Math.ceil($("#formular").elements.kontext.value.length / 4);
+  $("#kontextgroesse").textContent = tokens < 500 ? ""
+    : t("Kontext: rund {zahl} Tokens. Er geht bei jedem Aufruf mit und erhöht die Kosten.",
+      { zahl: (Math.round(tokens / 100) * 100).toLocaleString(DATUMSFORMAT) });
+}
+
+async function fuegeDateiEin(ereignis) {
+  const datei = ereignis.target.files[0];
+  ereignis.target.value = "";  // dieselbe Datei soll sich nochmals wählen lassen
+  if (!datei) return;
+  const knopf = $("#anhaengen");
+  $("#dateifehler").textContent = "";
+  knopf.disabled = true;
+  try {
+    if (datei.size > 10 * 1024 * 1024) throw new Error(meldung("Die Datei ist grösser als 10 MB."));
+    const url = await new Promise((fertig, fehler) => {
+      const leser = new FileReader();
+      leser.onload = () => fertig(leser.result);
+      leser.onerror = () => fehler(leser.error);
+      leser.readAsDataURL(datei);
+    });
+    const { text } = await api("/api/datei", { name: datei.name, daten: url.slice(url.indexOf(",") + 1) });
+    const feld = $("#formular").elements.kontext;
+    feld.value = [feld.value.trim(), `--- ${t("Datei")}: ${datei.name} ---\n${text}`].filter(Boolean).join("\n\n");
+    feld.rows = 12;
+    zeigeKontextgroesse();
+  } catch (fehler) {
+    $("#dateifehler").textContent = fehler.message;
+  } finally {
+    knopf.disabled = false;
   }
 }
 
@@ -589,7 +626,7 @@ async function beginne() {
   $("#pdf").addEventListener("click", () => window.print());
   start = await api("/api/start");
   document.title = start.name;
-  $("#titel").textContent = start.name;
+  $("#titel img").alt = start.name;
   const form = $("#formular");
   $("#mehr").addEventListener("click", platz);
   $("#tauschen").addEventListener("click", rollenWeitergeben);
@@ -602,6 +639,9 @@ async function beginne() {
   $("#simulation").addEventListener("change", plaetzeAnpassen);
   form.elements.rollen_modus.addEventListener("change", plaetzeAnpassen);
   form.addEventListener("submit", starten);
+  form.elements.kontext.addEventListener("input", zeigeKontextgroesse);
+  $("#anhaengen").addEventListener("click", () => $("#datei").click());
+  $("#datei").addEventListener("change", fuegeDateiEin);
   form.addEventListener("change", merkeEinstellungen);
   // Enter in einem Feld der Einstellungen soll kein Gespräch starten.
   $("[data-seite=einstellungen]").addEventListener("keydown", (e) => {

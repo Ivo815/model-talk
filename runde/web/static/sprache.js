@@ -20,6 +20,14 @@ const EN = {
   "Kostengrenze {betrag} USD, höchstens {zahl} Beiträge je Person.":
     "Cost limit {betrag} USD, at most {zahl} contributions per person.",
 
+  // Dateien
+  "Datei einfügen": "Insert file",
+  "PDF, Text oder Markdown. Der Text erscheint im Kontext, du kannst ihn kürzen.":
+    "PDF, text or Markdown. The text appears under Context, where you can shorten it.",
+  "Kontext: rund {zahl} Tokens. Er geht bei jedem Aufruf mit und erhöht die Kosten.":
+    "Context: about {zahl} tokens. It is sent with every call and adds to the cost.",
+  "Datei": "File",
+
   // Einrichten
   "Frühere Gespräche": "Earlier conversations",
   "Auftrag": "Task",
@@ -207,6 +215,16 @@ const MELDUNGEN = {
   "Namen müssen eindeutig sein; «Auftraggeber» und «Leitung» sind reserviert.":
     "Names must be unique; «Auftraggeber» and «Leitung» are reserved.",
   "Nicht gefunden.": "Not found.",
+  "Nur PDF, Text (.txt) und Markdown (.md).": "Only PDF, text (.txt) and Markdown (.md).",
+  "Die Datei kam beschädigt an.": "The file arrived damaged.",
+  "Die Datei ist grösser als 10 MB.": "The file is larger than 10 MB.",
+  "Die Datei enthält keinen lesbaren Text (eingescannte PDF gehen nicht).":
+    "The file contains no readable text (scanned PDFs do not work).",
+  "Der Text ist zu lang. Bitte nur den nötigen Ausschnitt verwenden.": "The text is too long. Use only the part you need.",
+  "Das ist keine Textdatei.": "This is not a text file.",
+  "Die PDF ist mit einem Passwort geschützt.": "The PDF is password-protected.",
+  "Die PDF hat mehr als 200 Seiten.": "The PDF has more than 200 pages.",
+  "Die PDF lässt sich nicht lesen.": "The PDF cannot be read.",
   "OpenRouter ist nicht erreichbar.": "OpenRouter cannot be reached.",
 };
 

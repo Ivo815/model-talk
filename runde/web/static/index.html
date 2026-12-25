@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title></title>
+  <link rel="icon" href="/static/symbol.png">
   <link rel="stylesheet" href="/static/stil.css">
   <script src="/static/sprache.js" defer></script>
   <script src="/static/verlauf.js" defer></script>
@@ -11,7 +12,7 @@
 </head>
 <body>
   <header>
-    <a href="#" id="titel"></a>
+    <a href="#" id="titel"><img src="/static/logo.png" alt="" width="150" height="28"></a>
     <nav id="reiter">
       <a href="#" data-reiter="neu">Neues Gespräch</a>
       <a href="#einstellungen" data-reiter="einstellungen">Einstellungen</a>
@@ -34,6 +35,13 @@
       <label>Kontext
         <textarea name="kontext" rows="4"></textarea>
       </label>
+      <div class="knoepfe anhang">
+        <button type="button" id="anhaengen">Datei einfügen</button>
+        <span class="leise">PDF, Text oder Markdown. Der Text erscheint im Kontext, du kannst ihn kürzen.</span>
+        <input type="file" id="datei" accept=".pdf,.txt,.md,.markdown" hidden>
+      </div>
+      <p id="kontextgroesse" class="leise" role="status"></p>
+      <p id="dateifehler" class="fehler" role="alert"></p>
 
       <h2>Am Tisch</h2>
       <label class="zeile"><input type="checkbox" id="simulation"> Simulation: keine echten Modelle, keine Kosten</label>
@@ -96,7 +104,7 @@
       <div data-sprache="de">
         <h2>Ein Gespräch starten</h2>
         <ol>
-          <li>Unter «Auftrag» deine Frage eintragen. Unter «Kontext» steht, was die Modelle dazu wissen sollen.</li>
+          <li>Unter «Auftrag» deine Frage eintragen. Unter «Kontext» steht, was die Modelle dazu wissen sollen. «Datei einfügen» holt den Text aus PDF-, Text- und Markdown-Dateien dorthin; Bilder und eingescannte Seiten werden nicht gelesen.</li>
           <li>Unter «Am Tisch» mindestens zwei Modelle wählen und eines für die Leitung. «Besetzung merken» speichert die Auswahl.</li>
           <li>«Gespräch starten». Bei echten Modellen nennt die App zuerst die geschätzten Kosten und fragt nach.</li>
           <li>Rückfragen beantworten oder leer lassen. Dort kannst du auch Rollen eintragen.</li>
@@ -112,7 +120,7 @@
       <div data-sprache="en">
         <h2>Starting a conversation</h2>
         <ol>
-          <li>Enter your question under “Task”. “Context” holds what the models should know about it.</li>
+          <li>Enter your question under “Task”. “Context” holds what the models should know about it. “Insert file” copies the text of PDF, text and Markdown files there; images and scanned pages are not read.</li>
           <li>Under “At the table”, choose at least two models and one facilitator. “Remember line-up” saves the choice.</li>
           <li>“Start conversation”. With real models the app first shows the estimated cost and asks you.</li>
           <li>Answer the clarifying questions or leave them empty. You can also assign roles there.</li>
