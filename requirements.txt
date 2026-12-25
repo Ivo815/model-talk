@@ -1,0 +1,1 @@
+# Schritt 1 braucht nur die Python-Standardbibliothek.
