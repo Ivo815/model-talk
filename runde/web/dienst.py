@@ -94,11 +94,26 @@ class Dienst:
                 raise Eingabefehler("Kostenpflichtiger Start ohne Bestätigung.")
             if not openrouter.schluessel():
                 raise Eingabefehler("Kein Schlüssel: OPENROUTER_API_KEY fehlt in .env.")
+        quelle = daten.get("uebernehme_von")
+        klaerung = self.klaerung(quelle) if quelle else None  # vor dem Anlegen prüfen
         gid = neues_gespraech(
             self.speicher, daten["auftrag"], daten.get("kontext", ""), daten["diskutanten"],
             daten["leitung"], config.Einstellungen(**daten["einstellungen"]))
+        if klaerung:
+            typ, inhalt = klaerung
+            self.speicher.ereignis(gid, typ, "leitung", inhalt=inhalt)
         await self.starte(gid)
         return gid
+
+    def klaerung(self, gid):
+        """Ergebnis der Rückfragen eines Gesprächs als (Ereignistyp, Inhalt), sonst None."""
+        self.speicher.gespraech(gid)
+        for e in self.speicher.ereignisse(gid):
+            if e["typ"] == "klaerung":
+                return "klaerung", {"punkte": e["inhalt"]["punkte"], "uebernommen_von": gid}
+            if e["typ"] == "ohne_fragen":
+                return "ohne_fragen", {}
+        return None
 
     # ---------- Lauf ----------
 
@@ -234,7 +249,9 @@ class Dienst:
         einstellungen = dict(g["einstellungen"])
         if any(d["rolle"] for d in diskutanten):
             einstellungen["rollen_modus"] = "selbst"  # dieselben Rollen, kein neuer Vorschlag
-        return {"auftrag": g["auftrag"], "kontext": g["kontext"], "diskutanten": diskutanten,
+        klaerung = self.klaerung(gid)
+        return {"rueckfragen": None if klaerung is None else len(klaerung[1].get("punkte", [])),
+                "auftrag": g["auftrag"], "kontext": g["kontext"], "diskutanten": diskutanten,
                 "leitung": {"modell": next(t["modell"] for t in teilnehmer if t["funktion"] == "leitung")},
                 "einstellungen": einstellungen, "simulation": self.ist_simuliert(teilnehmer)}
 

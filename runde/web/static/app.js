@@ -18,6 +18,7 @@ let zustand = null;
 let daten = {};
 let notizen = new Map();   // Ereignisnummer -> Notiz
 let offeneNotizen = new Set();
+let quelle = null;         // Gespräch, dessen Einstellungen im Formular stehen
 
 function el(art, klasse, text) {
   const knoten = document.createElement(art);
@@ -137,6 +138,7 @@ function einrichtung() {
     })),
     leitung: { modell: simulation ? "sim-leitung/modell" : form.elements.leitung.value.trim() },
     einstellungen,
+    uebernehme_von: quelle && !$("#uebernahme").hidden && $("#uebernehmen").checked ? quelle : null,
   };
 }
 
@@ -182,8 +184,15 @@ async function zeigeEinrichten(vorlageId) {
   $("#archiv").hidden = Boolean(vorlage) || !start.gespraeche.length;
   $("#vorlageinfo").hidden = !vorlage;
   $("#vorlageinfo").textContent = vorlage
-    ? `Einstellungen aus Gespräch ${vorlageId}. Rückfragen werden neu gestellt, und es gilt das aktuelle Regelwerk.`
+    ? `Einstellungen aus Gespräch ${vorlageId}. Es gilt das aktuelle Regelwerk.`
     : "";
+  quelle = vorlage ? vorlageId : null;
+  const anzahl = vorlage ? vorlage.rueckfragen : null;
+  $("#uebernahme").hidden = anzahl === null;
+  $("#uebernehmen").checked = anzahl !== null;
+  $("#uebernahme span").textContent = anzahl
+    ? `Rückfragen samt Antworten übernehmen (${anzahl}). Sonst werden sie neu gestellt.`
+    : "Ohne Rückfragen starten wie damals. Sonst werden sie neu gestellt.";
   fuelle(vorlage);
   $("#einrichten").hidden = false;
   window.scrollTo(0, 0);
@@ -232,7 +241,8 @@ function zeichne(e) {
       return null;
     case "einwurf": return wortmeldung("auftraggeber", "Auftraggeber", i.text);
     case "klaerung":
-      return wortmeldung("leitung", "Geklärt vor dem Start", i.punkte.map((p) =>
+      return wortmeldung("leitung", i.uebernommen_von
+        ? `Geklärt vor dem Start (übernommen aus Gespräch ${i.uebernommen_von})` : "Geklärt vor dem Start", i.punkte.map((p) =>
         `${p.frage}\n${p.antwort ? "Antwort: " + p.antwort : "Annahme: " + p.annahme}`).join("\n\n"));
     case "vorschlag": return wortmeldung("leitung", "Vorschlag für den Schluss", i.formulierung);
     case "stimme":

@@ -26,7 +26,7 @@ Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen
 
 Die verdeckten Notizen sind anfangs ausgeblendet. «Notizen und Sicherheitsverlauf anzeigen» blendet beides ein; der Knopf «Notiz» öffnet eine einzelne. Die Sicherheit ist eine Selbstauskunft der Modelle.
 
-Frühere Gespräche stehen auf der Startseite. Jedes lässt sich als Markdown exportieren (mit Notizen, wenn sie gerade eingeblendet sind) und mit denselben Einstellungen neu starten. «Rollen um einen Platz weitergeben» tauscht dabei die Rollen unter den Modellen. Rückfragen werden beim Neustart neu gestellt, und es gilt das aktuelle Regelwerk.
+Frühere Gespräche stehen auf der Startseite. Jedes lässt sich als Markdown exportieren (mit Notizen, wenn sie gerade eingeblendet sind) und mit denselben Einstellungen neu starten. «Rollen um einen Platz weitergeben» tauscht dabei die Rollen unter den Modellen. Die früheren Rückfragen samt Antworten werden übernommen, solange das Häkchen gesetzt ist; wenn du Auftrag oder Kontext änderst, nimm es besser weg. Es gilt das aktuelle Regelwerk.
 
 ## Konsole
 

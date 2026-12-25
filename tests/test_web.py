@@ -219,6 +219,21 @@ class Oberflaeche(unittest.TestCase):
         self.assertEqual([t["rolle"] for t in tisch[:3]], ["", "Betrieb", ""])
         self.assertEqual([t["name"] for t in tisch[:3]], ["Ada", "Bruno", "Clara"])
 
+    def test_neustart_uebernimmt_rueckfragen_und_antworten(self):
+        gid = self.fertiges_gespraech()
+        vorlage = self.client.get(f"/api/gespraeche/{gid}/vorlage").json()
+        self.assertEqual(vorlage["rueckfragen"], 2)
+        neu = self.client.post("/api/gespraeche", json={**vorlage, "uebernehme_von": gid}).json()["id"]
+        self.warte(neu, lambda s: s["zustand"] == "beendet" and not s["laeuft"])  # ohne neue Eingabe
+        punkte = lambda g: next(e["inhalt"]["punkte"] for e in self.strom(g)[1] if e["typ"] == "klaerung")
+        self.assertEqual(punkte(neu), punkte(gid))
+        self.assertNotIn("fragen", [e["typ"] for e in self.strom(neu)[1]])
+        # Ohne Übernahme wird wieder gefragt.
+        frisch = self.client.post("/api/gespraeche", json=vorlage).json()["id"]
+        self.warte(frisch, lambda s: s["wartet_auf"] == "antworten")
+        unbekannt = self.client.post("/api/gespraeche", json={**vorlage, "uebernehme_von": 999})
+        self.assertEqual(unbekannt.status_code, 404)
+
     def test_oberflaeche_fuehrt_nie_html_aus(self):
         ordner = Path(__file__).parent.parent / "runde/web/static"
         skript = "".join(p.read_text(encoding="utf-8") for p in ordner.glob("*.js"))

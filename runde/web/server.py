@@ -47,6 +47,7 @@ class Einrichtung(BaseModel):
     leitung: Platz
     einstellungen: Vorgaben = Vorgaben()
     bestaetigt: bool = False
+    uebernehme_von: int | None = None   # Neustart: Rückfragen und Antworten übernehmen
 
 
 def erstelle_app(db_pfad=str(config.DATENBANK), transport=None, simulationspause=1.2, hosts=LOKAL):
