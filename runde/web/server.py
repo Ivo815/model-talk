@@ -11,7 +11,7 @@ from pathlib import Path
 import httpx
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -100,7 +100,7 @@ def erstelle_app(db_pfad=str(config.DATENBANK), transport=None, simulationspause
     @app.get("/api/start")
     async def start():
         return {"name": config.APP_NAME, "namen": config.NAMEN,
-                "vorgaben": Vorgaben().model_dump(), "offene": dienst().offene(),
+                "vorgaben": Vorgaben().model_dump(), "gespraeche": dienst().liste(),
                 "hinweis_ab": config.HINWEIS_AB_DISKUTIERENDEN}
 
     @app.get("/api/modelle")
@@ -118,6 +118,20 @@ def erstelle_app(db_pfad=str(config.DATENBANK), transport=None, simulationspause
     @app.get("/api/gespraeche/{gid}")
     async def kopf(gid: int):
         return dienst().kopf(gid)
+
+    @app.get("/api/gespraeche/{gid}/notizen")
+    async def notizen(gid: int):
+        return dienst().notizen(gid)
+
+    @app.get("/api/gespraeche/{gid}/vorlage")
+    async def vorlage(gid: int):
+        return dienst().vorlage(gid)
+
+    @app.get("/api/gespraeche/{gid}/export")
+    async def exportiere(gid: int, notizen: bool = False):
+        datei = f"{config.APP_NAME.lower()}-gespraech-{gid}.md"
+        return Response(dienst().export(gid, notizen), media_type="text/markdown; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{datei}"'})
 
     @app.post("/api/gespraeche/{gid}/{art}")
     async def eingriff(gid: int, art: str, daten: dict):

@@ -556,14 +556,9 @@ class Ablauf:
         zusatz = f"Endgrund: {g['endgrund']}."
         if g["endgrund"] == "konsens" and vorschlaege:
             zusatz += f" Angenommen: {vorschlaege[-1]['inhalt']['formulierung']}"
+        zusatz += "\nSchreib jetzt den Schlussbericht für den Auftraggeber als Fliesstext, ohne JSON."
         anfrage = self._anfrage(self.platz("leitung"), "bericht", zusatz=zusatz)
-
-        def lesen(text):
-            if not text.strip():
-                raise antworten.Ungueltig("Leere Antwort.")
-            return text.strip()
-
-        text, verbrauch = await self._hole(anfrage, lesen)
+        text, verbrauch = await self._hole(anfrage, antworten.bericht, antworten.rette_bericht)
         if text is None:
             self._ausfall("leitung", "bericht", verbrauch)
         else:

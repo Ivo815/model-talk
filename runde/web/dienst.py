@@ -1,6 +1,6 @@
 """Laufende Gespräche verwalten und für den Browser aufbereiten.
 
-Notizen verlassen den Server in diesem Schritt nicht.
+Notizen gehen nur an den Auftraggeber: über eine eigene Abfrage, nie im Live-Strom.
 """
 import asyncio
 import logging
@@ -10,6 +10,7 @@ from ..ablauf import Ablauf, hinweise, neues_gespraech
 from ..modelle import openrouter
 from ..modelle.simuliert import Simuliert
 from ..speicher import Speicher
+from . import export
 
 log = logging.getLogger("runde")
 
@@ -215,7 +216,29 @@ class Dienst:
         return [{k: e[k] for k in ("nr", "typ", "platz", "inhalt")}
                 for e in self.speicher.ereignisse(gid, ab=ab)]
 
-    def offene(self):
+    def notizen(self, gid):
+        self.speicher.gespraech(gid)
+        return [{k: e[k] for k in ("nr", "platz", "typ", "notiz")}
+                for e in self.speicher.ereignisse(gid) if e["typ"] in ("eroeffnung", "beitrag")]
+
+    def export(self, gid, mit_notizen):
+        return export.markdown(self.speicher.gespraech(gid), self.speicher.teilnehmer(gid),
+                               self.speicher.ereignisse(gid), mit_notizen)
+
+    def vorlage(self, gid):
+        """Einstellungen eines früheren Gesprächs für einen Neustart."""
+        g = self.speicher.gespraech(gid)
+        teilnehmer = self.speicher.teilnehmer(gid)
+        diskutanten = [{k: t[k] for k in ("name", "modell", "rolle")}
+                       for t in teilnehmer if t["funktion"] == "diskutant"]
+        einstellungen = dict(g["einstellungen"])
+        if any(d["rolle"] for d in diskutanten):
+            einstellungen["rollen_modus"] = "selbst"  # dieselben Rollen, kein neuer Vorschlag
+        return {"auftrag": g["auftrag"], "kontext": g["kontext"], "diskutanten": diskutanten,
+                "leitung": {"modell": next(t["modell"] for t in teilnehmer if t["funktion"] == "leitung")},
+                "einstellungen": einstellungen, "simulation": self.ist_simuliert(teilnehmer)}
+
+    def liste(self):
         zeilen = self.speicher.db.execute(
-            "SELECT id, auftrag, zustand FROM gespraech WHERE zustand != 'beendet' ORDER BY id DESC")
+            "SELECT id, auftrag, zustand, endgrund, kosten, erstellt FROM gespraech ORDER BY id DESC")
         return [dict(z) for z in zeilen]

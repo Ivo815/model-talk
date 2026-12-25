@@ -312,6 +312,27 @@ class Fehler(Basis):
             self.assertAlmostEqual(sum(e["kosten"] for e in ablauf.ereignisse()),
                                    ablauf.gespraech["kosten"], places=9)
 
+    async def test_schlussbericht_ist_nie_json(self):
+        steuer = "```json\n" + leitung(grund="dissens", formulierung="Strittig bleibt X.") + "\n```"
+        versuche = []
+
+        def einmal(a):
+            if a.aufgabe == "bericht":
+                versuche.append(a)
+                return steuer if len(versuche) == 1 else "Bericht in Sätzen."
+
+        ablauf = self.starte(einmal)
+        await self.bis_ende(ablauf)
+        self.assertEqual(ablauf.ereignisse("bericht")[0]["inhalt"]["text"], "Bericht in Sätzen.")
+        self.assertNotIn('"aktion"', versuche[0].system)
+        self.assertTrue(all('"aktion"' in a.system for a in self.sim.anfragen if a.aufgabe == "leitung"))
+
+        ablauf = self.starte(lambda a: steuer if a.aufgabe == "bericht" else None)
+        await self.bis_ende(ablauf)
+        text = ablauf.ereignisse("bericht")[0]["inhalt"]["text"]
+        self.assertIn("Strittig bleibt X.", text)
+        self.assertNotIn("aktion", text)
+
     async def test_ungueltiges_json_wird_einmal_wiederholt(self):
         def drehbuch(a):
             if a.aufgabe == "beitrag" and a.platz == "d1" and "unbrauchbar" not in a.nachricht:

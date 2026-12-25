@@ -94,6 +94,29 @@ def rette_beitrag(text):
     return text.strip() or None
 
 
+def bericht(text):
+    """Fliesstext. JSON ist kein Schlussbericht."""
+    text = text.strip()
+    if not text:
+        raise Ungueltig("Leere Antwort.")
+    if text.startswith(("{", "```")) or re.search(r'"aktion"\s*:', text):
+        raise Ungueltig("Der Schlussbericht muss Fliesstext sein, kein JSON.")
+    return text
+
+
+def rette_bericht(text):
+    """Nach zwei Fehlversuchen: die Formulierung aus dem JSON retten, sonst None."""
+    treffer = re.search(r'"(?:formulierung|begruendung)"\s*:\s*("(?:\\.|[^"\\])+")', text)
+    if not treffer:
+        return None
+    try:
+        inhalt = json.loads(treffer.group(1)).strip()
+    except json.JSONDecodeError:
+        return None
+    return ("Die Leitung hat keinen Schlussbericht in Textform geliefert. Ihre Einschätzung:\n\n" + inhalt
+            if inhalt else None)
+
+
 def rueckfragen(text, hoechstens):
     return _textliste(_objekt(text), "fragen")[:hoechstens]
 

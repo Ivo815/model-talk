@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title></title>
   <link rel="stylesheet" href="/static/stil.css">
+  <script src="/static/verlauf.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
@@ -14,10 +15,11 @@
   </header>
 
   <main id="einrichten" hidden>
-    <section id="offene" hidden>
-      <h2>Offene Gespräche</h2>
+    <section id="archiv" hidden>
+      <h2>Frühere Gespräche</h2>
       <ul></ul>
     </section>
+    <p id="vorlageinfo" class="leise" hidden></p>
     <form id="formular">
       <label>Auftrag
         <textarea name="auftrag" rows="3" required></textarea>
@@ -36,7 +38,11 @@
         </select>
       </label>
       <div id="plaetze"></div>
-      <button type="button" id="mehr">Platz hinzufügen</button>
+      <p id="vielehinweis" class="leise" hidden>Ab sechs Diskutierenden steigen die Kosten und die Gespräche werden länger.</p>
+      <div class="knoepfe">
+        <button type="button" id="mehr">Platz hinzufügen</button>
+        <button type="button" id="tauschen" hidden>Rollen um einen Platz weitergeben</button>
+      </div>
       <label>Modell der Leitung <input name="leitung" list="modelle" required autocomplete="off"></label>
       <datalist id="modelle"></datalist>
       <p id="preisinfo" class="leise">Kennung eintippen; die Liste mit Preisen (USD je Million Tokens) kommt von OpenRouter.</p>
@@ -67,21 +73,31 @@
     <h1 id="auftrag"></h1>
     <p id="kontext" class="leise"></p>
     <ul id="tisch"></ul>
+    <div id="werkzeuge" class="knoepfe">
+      <label class="zeile"><input type="checkbox" id="mitnotizen"> Notizen und Sicherheitsverlauf anzeigen</label>
+      <a id="export" class="knopf" download>Als Markdown exportieren</a>
+      <a id="neustart" class="knopf">Neu starten mit diesen Einstellungen</a>
+    </div>
     <div id="hinweise"></div>
-    <div id="verlauf"></div>
-    <p id="amwort" class="leise"></p>
-    <form id="eingabe" hidden></form>
-    <div id="steuerung">
-      <p id="steuerfehler" class="fehler" role="alert"></p>
-      <form id="einwurfform">
-        <input id="einwurf" placeholder="Einwurf als Auftraggeber" autocomplete="off">
-        <button>Einwerfen</button>
-      </form>
-      <div class="knoepfe">
-        <button type="button" data-art="pause">Pausieren</button>
-        <button type="button" data-art="fortsetzen">Fortsetzen</button>
-        <button type="button" data-art="beenden">Beenden mit Schlussbericht</button>
-        <button type="button" data-art="abbrechen">Sofort abbrechen</button>
+    <div id="spalten">
+      <aside id="sicherheit" hidden></aside>
+      <div id="mitte">
+        <div id="verlauf"></div>
+        <p id="amwort" class="leise"></p>
+        <form id="eingabe" hidden></form>
+        <div id="steuerung">
+          <p id="steuerfehler" class="fehler" role="alert"></p>
+          <form id="einwurfform">
+            <input id="einwurf" placeholder="Einwurf als Auftraggeber" autocomplete="off">
+            <button>Einwerfen</button>
+          </form>
+          <div class="knoepfe">
+            <button type="button" data-art="pause">Pausieren</button>
+            <button type="button" data-art="fortsetzen">Fortsetzen</button>
+            <button type="button" data-art="beenden">Beenden mit Schlussbericht</button>
+            <button type="button" data-art="abbrechen">Sofort abbrechen</button>
+          </div>
+        </div>
       </div>
     </div>
   </main>

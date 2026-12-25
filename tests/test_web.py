@@ -131,7 +131,7 @@ class Oberflaeche(unittest.TestCase):
         self.klient()
         s = self.status(gid)
         self.assertTrue(s["unterbrochen"])
-        self.assertEqual(self.client.get("/api/start").json()["offene"][0]["id"], gid)
+        self.assertEqual(self.client.get("/api/start").json()["gespraeche"][0]["id"], gid)
         self.post(gid, "fortsetzen")
         self.warte(gid, lambda s: s["zustand"] == "beendet" and not s["laeuft"])
 
@@ -143,7 +143,7 @@ class Oberflaeche(unittest.TestCase):
         formular = self.client.post("/api/gespraeche", content=daten, headers={"Content-Type": "text/plain"})
         self.assertEqual(formular.status_code, 415)
         self.assertEqual(self.client.get("/api/start", headers={"Host": "boese.example"}).status_code, 403)
-        self.assertEqual(self.client.get("/api/start").json()["offene"], [])
+        self.assertEqual(self.client.get("/api/start").json()["gespraeche"], [])
 
     def test_echter_start_braucht_bestaetigung(self):
         aufrufe = []
@@ -168,8 +168,60 @@ class Oberflaeche(unittest.TestCase):
         daten["leitung"] = {"modell": "y/gibtsnicht"}
         self.assertEqual(self.client.post("/api/pruefung", json=daten).status_code, 400)
 
+    def fertiges_gespraech(self, **einstellungen):
+        gid = self.starte(**einstellungen)
+        self.warte(gid, lambda s: s["wartet_auf"] == "antworten")
+        self.post(gid, "antworten", {"antworten": ["Ja.", "Nein."]})
+        self.warte(gid, lambda s: s["zustand"] == "beendet" and not s["laeuft"])
+        return gid
+
+    def test_notizen_nur_auf_eigene_abfrage(self):
+        gid = self.fertiges_gespraech()
+        liste = self.client.get(f"/api/gespraeche/{gid}/notizen").json()
+        self.assertEqual({n["typ"] for n in liste}, {"eroeffnung", "beitrag"})
+        self.assertTrue(all(n["notiz"]["position"] for n in liste))
+        self.assertTrue(any(n["notiz"]["geaendert"] and n["notiz"]["ausloeser"] for n in liste))
+        self.assertNotIn("notiz", self.strom(gid)[0])
+        self.assertEqual(self.client.get("/api/gespraeche/99/notizen").status_code, 404)
+
+    def test_export_mit_und_ohne_notizen(self):
+        gid = self.fertiges_gespraech()
+        ohne = self.client.get(f"/api/gespraeche/{gid}/export")
+        self.assertIn("attachment", ohne.headers["content-disposition"])
+        for teil in ("## Auftrag", "### Ada (Eröffnung)", "(Beitrag 1)", "## Schlussbericht", "Konsens"):
+            self.assertIn(teil, ohne.text)
+        self.assertNotIn("Notiz:", ohne.text)
+        mit = self.client.get(f"/api/gespraeche/{gid}/export?notizen=true").text
+        self.assertIn("Notiz:", mit)
+        self.assertIn("Position geändert", mit)
+
+    def test_export_entschaerft_modelltext(self):
+        from runde.web.export import sicher
+        roh = '<img src=x> ![a](http://boese.example/x) [b](javascript:1)'
+        heraus = sicher(roh)
+        self.assertNotIn("<img", heraus)
+        self.assertNotIn("](", heraus.replace("]\\(", ""))
+
+    def test_neustart_mit_denselben_einstellungen_und_getauschten_rollen(self):
+        gid = self.fertiges_gespraech(rollen_modus="keine", max_woerter=90, kostengrenze=1.5)
+        # Rolle nachträglich setzen, wie sie bei «selbst vergeben» gespeichert wäre.
+        self.client.portal.call(self.client.app.state.dienst.speicher.setze_rolle, gid, "d1", "Betrieb")
+        vorlage = self.client.get(f"/api/gespraeche/{gid}/vorlage").json()
+        self.assertTrue(vorlage.pop("simulation"))
+        self.assertEqual(vorlage["einstellungen"]["rollen_modus"], "selbst")
+        self.assertEqual((vorlage["einstellungen"]["max_woerter"], vorlage["auftrag"]),
+                         (90, "Sollen wir beginnen?"))
+        rollen = [d["rolle"] for d in vorlage["diskutanten"]]
+        for platz, rolle in zip(vorlage["diskutanten"], rollen[-1:] + rollen[:-1]):
+            platz["rolle"] = rolle
+        neu = self.client.post("/api/gespraeche", json=vorlage).json()["id"]
+        tisch = self.client.get(f"/api/gespraeche/{neu}").json()["teilnehmer"]
+        self.assertEqual([t["rolle"] for t in tisch[:3]], ["", "Betrieb", ""])
+        self.assertEqual([t["name"] for t in tisch[:3]], ["Ada", "Bruno", "Clara"])
+
     def test_oberflaeche_fuehrt_nie_html_aus(self):
-        skript = (Path(__file__).parent.parent / "runde/web/static/app.js").read_text(encoding="utf-8")
+        ordner = Path(__file__).parent.parent / "runde/web/static"
+        skript = "".join(p.read_text(encoding="utf-8") for p in ordner.glob("*.js"))
         for verboten in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(verboten, skript)
 

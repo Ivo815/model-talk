@@ -1,6 +1,6 @@
 # Modell-Talk
 
-Stand: Schritt 3 von 4. Weboberfläche mit Live-Anzeige, Rückfragen und Eingriffen. Notizen, Sicherheitsverlauf, Archiv, Export und Rollentausch folgen in Schritt 4.
+Stand: alle vier Bauschritte. Mehrere Sprachmodelle diskutieren über einen Auftrag, du liest live mit.
 
 ## Weboberfläche
 
@@ -21,6 +21,12 @@ Starten, dann http://127.0.0.1:8765 im Browser öffnen:
 ```
 
 Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen nennt die Oberfläche vor dem Start die geschätzten Kosten und fragt nach. Der Server nimmt nur Anfragen von diesem Rechner an. Beenden mit Ctrl+C; offene Gespräche lassen sich danach auf der Startseite fortsetzen.
+
+## Mitlesen und auswerten
+
+Die verdeckten Notizen sind anfangs ausgeblendet. «Notizen und Sicherheitsverlauf anzeigen» blendet beides ein; der Knopf «Notiz» öffnet eine einzelne. Die Sicherheit ist eine Selbstauskunft der Modelle.
+
+Frühere Gespräche stehen auf der Startseite. Jedes lässt sich als Markdown exportieren (mit Notizen, wenn sie gerade eingeblendet sind) und mit denselben Einstellungen neu starten. «Rollen um einen Platz weitergeben» tauscht dabei die Rollen unter den Modellen. Rückfragen werden beim Neustart neu gestellt, und es gilt das aktuelle Regelwerk.
 
 ## Konsole
 

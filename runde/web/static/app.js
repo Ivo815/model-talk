@@ -16,6 +16,8 @@ let gespraech = null;
 let strom = null;
 let zustand = null;
 let daten = {};
+let notizen = new Map();   // Ereignisnummer -> Notiz
+let offeneNotizen = new Set();
 
 function el(art, klasse, text) {
   const knoten = document.createElement(art);
@@ -78,6 +80,41 @@ function plaetzeAnpassen() {
   document.querySelectorAll(".rolle").forEach((r) => { r.hidden = !selbst; });
   document.querySelectorAll(".modell, [name=leitung]").forEach((m) => { m.disabled = simulation; });
   $("#preisinfo").hidden = simulation;
+  $("#tauschen").hidden = !selbst;
+  $("#vielehinweis").hidden = $("#plaetze").children.length < start.hinweis_ab;
+}
+
+function rollenWeitergeben() {
+  const felder = [...document.querySelectorAll(".rolle")];
+  const rollen = felder.map((f) => f.value);
+  felder.forEach((f, i) => { f.value = rollen[(i + rollen.length - 1) % rollen.length]; });
+}
+
+// Formular mit den Vorgaben oder mit den Einstellungen eines früheren Gesprächs füllen.
+function fuelle(vorlage) {
+  const form = $("#formular");
+  form.reset();
+  $("#meldung").textContent = "";
+  $("#plaetze").replaceChildren();
+  const einstellungen = { ...start.vorgaben, ...(vorlage ? vorlage.einstellungen : {}) };
+  for (const feld of Object.keys(start.vorgaben)) {
+    if (typeof start.vorgaben[feld] === "boolean") form.elements[feld].checked = einstellungen[feld];
+    else form.elements[feld].value = einstellungen[feld];
+  }
+  const sitze = vorlage ? vorlage.diskutanten : [{}, {}, {}];
+  sitze.forEach(() => platz());
+  $("#simulation").checked = Boolean(vorlage && vorlage.simulation);
+  if (vorlage) {
+    form.elements.auftrag.value = vorlage.auftrag;
+    form.elements.kontext.value = vorlage.kontext;
+    document.querySelectorAll(".platz").forEach((zeile, i) => {
+      zeile.querySelector(".name").value = sitze[i].name;
+      zeile.querySelector(".rolle").value = sitze[i].rolle;
+      zeile.querySelector(".modell").value = vorlage.simulation ? "" : sitze[i].modell;
+    });
+    form.elements.leitung.value = vorlage.simulation ? "" : vorlage.leitung.modell;
+  }
+  plaetzeAnpassen();
 }
 
 function einrichtung() {
@@ -129,18 +166,27 @@ async function starten(ereignis) {
   }
 }
 
-async function zeigeEinrichten() {
+async function zeigeEinrichten(vorlageId) {
   start = await api("/api/start");
-  const liste = $("#offene ul");
-  liste.replaceChildren(...start.offene.map((g) => {
-    const verweis = el("a", "", `${g.auftrag} (${PHASEN[g.zustand] || g.zustand})`);
+  const vorlage = vorlageId ? await api(`/api/gespraeche/${vorlageId}/vorlage`) : null;
+  const liste = $("#archiv ul");
+  liste.replaceChildren(...start.gespraeche.map((g) => {
+    const verweis = el("a", "", g.auftrag);
     verweis.href = `#${g.id}`;
+    const stand = g.zustand === "beendet" ? GRUENDE[g.endgrund] : `offen: ${PHASEN[g.zustand] || g.zustand}`;
+    const datum = new Date(g.erstellt * 1000).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "short" });
     const eintrag = el("li");
-    eintrag.append(verweis);
+    eintrag.append(verweis, el("span", "leise", ` ${datum} · ${stand} · ${g.kosten.toFixed(4)} USD`));
     return eintrag;
   }));
-  $("#offene").hidden = !start.offene.length;
+  $("#archiv").hidden = Boolean(vorlage) || !start.gespraeche.length;
+  $("#vorlageinfo").hidden = !vorlage;
+  $("#vorlageinfo").textContent = vorlage
+    ? `Einstellungen aus Gespräch ${vorlageId}. Rückfragen werden neu gestellt, und es gilt das aktuelle Regelwerk.`
+    : "";
+  fuelle(vorlage);
   $("#einrichten").hidden = false;
+  window.scrollTo(0, 0);
 }
 
 // ---------- Gespräch ----------
@@ -214,6 +260,14 @@ function neuesEreignis(e) {
   }
   const knoten = zeichne(e);
   if (!knoten) return;
+  if (e.typ === "eroeffnung" || e.typ === "beitrag") {
+    knoten.dataset.nr = e.nr;
+    const knopf = el("button", "notizknopf", "Notiz");
+    knopf.type = "button";
+    knopf.addEventListener("click", () => notizUmschalten(e.nr));
+    knoten.querySelector("h3").append(knopf);
+    if ($("#mitnotizen").checked) ladeNotizenBald();
+  }
   // Nur mitscrollen, wenn man schon am Ende liest.
   const unten = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
   $("#verlauf").append(knoten);
@@ -290,6 +344,57 @@ function zeichneStatus() {
   zeichneEingabe();
 }
 
+// ---------- Notizen und Sicherheitsverlauf ----------
+
+let ladeauftrag = null;
+
+function ladeNotizenBald() {
+  clearTimeout(ladeauftrag);
+  ladeauftrag = setTimeout(ladeNotizen, 100);  // mehrere neue Beiträge zusammenfassen
+}
+
+async function ladeNotizen() {
+  const id = gespraech.id;
+  const liste = await api(`/api/gespraeche/${id}/notizen`);
+  if (!gespraech || gespraech.id !== id) return;
+  notizen = new Map(liste.map((n) => [n.nr, n]));
+  zeichneNotizen();
+}
+
+function zeichneNotizen() {
+  const alle = $("#mitnotizen").checked;
+  document.querySelectorAll("#verlauf article[data-nr]").forEach((block) => {
+    block.querySelector(".notiz")?.remove();
+    const nr = Number(block.dataset.nr);
+    if (!(alle || offeneNotizen.has(nr)) || !notizen.has(nr)) return;
+    const n = notizen.get(nr).notiz;
+    const kasten = el("div", "notiz");
+    if (!n) {
+      kasten.append(el("p", "", "Keine Notiz: Die Antwort war nicht lesbar."));
+    } else {
+      kasten.append(el("p", "", `Notiz (nur für dich): ${n.position}`));
+      kasten.append(el("p", "leise", `Sicherheit ${n.sicherheit} von 100`
+        + (n.geaendert ? ` · geändert, Auslöser: ${n.ausloeser || "nicht genannt"}` : "")));
+      if (n.staerkstes_gegenargument) {
+        kasten.append(el("p", "leise", `Stärkstes Gegenargument: ${n.staerkstes_gegenargument}`));
+      }
+    }
+    block.append(kasten);
+  });
+  const feld = $("#sicherheit");
+  feld.hidden = !alle;
+  $("#gespraech").classList.toggle("breit", alle);
+  if (alle) zeichneVerlauf(feld, gespraech.teilnehmer, [...notizen.values()]);
+  $("#export").href = `/api/gespraeche/${gespraech.id}/export?notizen=${alle}`;
+}
+
+async function notizUmschalten(nr) {
+  if (offeneNotizen.has(nr)) offeneNotizen.delete(nr);
+  else offeneNotizen.add(nr);
+  if (notizen.has(nr)) zeichneNotizen();
+  else await ladeNotizen();
+}
+
 async function eingriff(art, koerper = {}) {
   $("#steuerfehler").textContent = "";
   try {
@@ -312,6 +417,7 @@ function verbinde(neu) {
   if (strom) strom.close();
   $("#verlauf").replaceChildren();
   daten = {};
+  notizen = new Map();
   strom = new EventSource(`/api/gespraeche/${gespraech.id}/strom`);
   strom.addEventListener("ereignis", (n) => neuesEreignis(JSON.parse(n.data)));
   strom.addEventListener("status", (n) => {
@@ -329,6 +435,11 @@ async function zeigeGespraech(id) {
   $("#eingabe").dataset.art = "";
   $("#eingabe").hidden = true;
   zeichneTisch();
+  offeneNotizen = new Set();
+  notizen = new Map();
+  $("#mitnotizen").checked = false;  // zuerst unbeeinflusst lesen
+  zeichneNotizen();
+  $("#neustart").href = `#neu-${id}`;
   $("#gespraech").hidden = false;
   verbinde(true);
 }
@@ -341,10 +452,11 @@ async function seiteWechseln() {
   $("#einrichten").hidden = true;
   $("#gespraech").hidden = true;
   $("#statuszeile").textContent = "";
-  const id = Number(location.hash.slice(1));
+  const anker = location.hash.slice(1);
+  const id = Number(anker);
   try {
     if (id) await zeigeGespraech(id);
-    else await zeigeEinrichten();
+    else await zeigeEinrichten(Number(anker.replace("neu-", "")) || null);
   } catch (fehler) {
     $("#statuszeile").textContent = fehler.message;
   }
@@ -355,13 +467,12 @@ async function beginne() {
   document.title = start.name;
   $("#titel").textContent = start.name;
   const form = $("#formular");
-  for (const [feld, wert] of Object.entries(start.vorgaben)) {
-    if (typeof wert === "boolean") form.elements[feld].checked = wert;
-    else form.elements[feld].value = wert;
-  }
-  for (let i = 0; i < 3; i++) platz();
-
   $("#mehr").addEventListener("click", platz);
+  $("#tauschen").addEventListener("click", rollenWeitergeben);
+  $("#mitnotizen").addEventListener("change", (e) => {
+    if (e.target.checked) ladeNotizen();
+    else { offeneNotizen.clear(); zeichneNotizen(); }
+  });
   $("#simulation").addEventListener("change", plaetzeAnpassen);
   form.elements.rollen_modus.addEventListener("change", plaetzeAnpassen);
   form.addEventListener("submit", starten);

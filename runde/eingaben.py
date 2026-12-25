@@ -4,6 +4,7 @@ Gelesen wird nur der öffentliche Inhalt der Ereignisse. Notizen kommen hier
 ausschliesslich als eigene letzte Notiz des angefragten Modells vor.
 """
 import json
+import re
 
 from . import regelwerk
 
@@ -13,7 +14,11 @@ def system(gespraech, teilnehmer, aufgabe):
     format_ = regelwerk.formate(gespraech["formate"])[aufgabe]
     einstellungen = gespraech["einstellungen"]
     rolle_b = teilnehmer["funktion"] == "diskutant"
-    text = "\n\n".join([teile["A"], teile["B" if rolle_b else "C"], format_])
+    eigener_teil = teile["B" if rolle_b else "C"]
+    if not rolle_b and aufgabe != "leitung":
+        # Sonst liefern manche Modelle auch beim Schlussbericht die Steuerantwort als JSON.
+        eigener_teil = re.sub(r"(?ms)^### Antwortformat in der Diskussion\b.*?(?=^### |\Z)", "", eigener_teil)
+    text = "\n\n".join([teile["A"], eigener_teil, format_])
     return regelwerk.einsetzen(
         text,
         name=teilnehmer["name"],
