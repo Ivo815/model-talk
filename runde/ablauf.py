@@ -201,8 +201,9 @@ class Ablauf:
                 summe["kosten"] += reserviert if e.kosten is None else e.kosten
                 fehler = e
             else:
-                self.kasse.abrechnen(reserviert, antwort.kosten)
-                summe["kosten"] += antwort.kosten
+                kosten = reserviert if antwort.kosten is None else antwort.kosten
+                self.kasse.abrechnen(reserviert, kosten)
+                summe["kosten"] += kosten
                 summe["tokens_ein"] += antwort.tokens_ein
                 summe["tokens_aus"] += antwort.tokens_aus
                 return antwort
@@ -210,6 +211,7 @@ class Ablauf:
                 raise Fatal(str(fehler))
             if not fehler.wiederholbar or versuch == ZEITWIEDERHOLUNGEN:
                 raise fehler
+            await asyncio.sleep(fehler.warten)
 
     async def _hole(self, anfrage, lesen, retten=None):
         """(Ergebnis, Verbrauch). Ergebnis None heisst: nicht verwertbar oder ausgefallen.
@@ -492,6 +494,7 @@ class Ablauf:
         zahl = regeln.anzahl_beitraege(ereignisse, self.ids)
         stand = ", ".join(f"{namen[p]}: {n}" for p, n in zahl.items())
         zusatz = (f"Beiträge bisher: {stand}.\n"
+                  "Die Eröffnungen sind dabei nicht mitgezählt.\n"
                   f"Als Nächstes dürfen sprechen: {', '.join(namen[p] for p in erlaubt)}.")
         anfrage = self._anfrage(self.platz("leitung"), "leitung", zusatz=zusatz)
         wahl, verbrauch = await self._hole(anfrage, antworten.leitung)

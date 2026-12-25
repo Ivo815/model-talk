@@ -1,10 +1,38 @@
 # Modell-Talk
 
-Stand: Schritt 1 von 4. Der Ablauf läuft im Terminal mit simulierten Modellen. Es gibt keinen Netzzugriff und keine Kosten; die angezeigten Beträge sind erfunden. Die simulierten Modelle reden aus festen Textbausteinen und gehen nicht auf den Inhalt ein.
+Stand: Schritt 2 von 4. Der Ablauf läuft im Terminal, wahlweise mit simulierten oder echten Modellen.
 
-Voraussetzung ist Python 3.13, weitere Pakete braucht es noch nicht.
+Ohne `--echt` sind die Modelle simuliert: kein Netzzugriff, keine Kosten, die angezeigten Beträge sind erfunden. Sie reden aus festen Textbausteinen und gehen nicht auf den Inhalt ein. Dafür genügt Python 3.13.
 
-## Ausprobieren
+## Echte Modelle
+
+Einmal einrichten:
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r requirements.txt
+```
+
+Dann `.env.example` als `.env` speichern und dort den OpenRouter-Schlüssel eintragen. Ein Guthabenlimit auf dem Schlüssel (in den Einstellungen bei OpenRouter) ist eine sinnvolle zweite Sicherung.
+
+Modelle und Preise anzeigen (kostenlos):
+
+```bash
+.venv/bin/python konsole.py --modelle-liste gpt
+```
+
+Ein kurzes Gespräch. Vor dem ersten bezahlten Aufruf nennt das Programm die geschätzten Kosten und fragt nach:
+
+```bash
+.venv/bin/python konsole.py --echt --modelle openai/gpt-6-luna,google/gemini-3.1-flash-lite,mistralai/mistral-small-2603 --leitung anthropic/claude-haiku-5.5 --beitraege 3 --min-beitraege 2 --kostengrenze 0.25 --notizen
+```
+
+Standardmässig kommen nur Anbieter zum Zug, die Eingaben nicht speichern. Kein Anbieter darf teurer sein als der Preis in der Modellliste.
+
+## Simuliert ausprobieren
 
 Ein ganzes Gespräch, mit verdeckten Notizen:
 
@@ -39,5 +67,7 @@ python3 konsole.py --fortsetzen 1
 ## Tests
 
 ```bash
-python3 -m unittest
+.venv/bin/python -m unittest
 ```
+
+Die Tests rufen nie echte Modelle auf. Ohne `.venv` werden die Tests der OpenRouter-Anbindung übersprungen.

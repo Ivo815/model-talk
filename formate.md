@@ -52,8 +52,8 @@ Formuliere zu jeder unbeantworteten Frage eine Annahme, in derselben Reihenfolge
 
 ## leitung
 
-Entscheide den nächsten Schritt. Antworte nur mit JSON im Antwortformat der Leitung (Teil C).
+Entscheide den nächsten Schritt. Antworte nur mit JSON im Antwortformat der Leitung (Teil C). `zwischenfrage` bleibt leer, ausser einer der drei Fälle aus Teil C liegt vor: Ein Argument wurde übergangen, Begriffe werden verschieden gebraucht oder die Runde dreht sich im Kreis.
 
 ## bericht
 
-Schreib jetzt den Schlussbericht als Fliesstext, ohne JSON.
+Schreib jetzt den Schlussbericht als Fliesstext, ohne JSON. Beginne direkt mit dem Ergebnis, ohne Vorbemerkung zu deinem Auftrag oder zum Format. Gliedere in kurze Absätze.

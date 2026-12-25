@@ -18,17 +18,18 @@ class Antwort:
     text: str
     tokens_ein: int = 0
     tokens_aus: int = 0
-    kosten: float = 0.0
+    kosten: float | None = 0.0   # None: unbekannt, die Reservation bleibt gebucht
 
 
 class Modellfehler(Exception):
     """kosten=None heisst unbekannt; dann bleibt die Reservation gebucht."""
 
-    def __init__(self, meldung, wiederholbar=False, fatal=False, kosten=None):
+    def __init__(self, meldung, wiederholbar=False, fatal=False, kosten=None, warten=0.0):
         super().__init__(meldung)
         self.wiederholbar = wiederholbar   # Zeitüberschreitung, Überlastung, Serverfehler
         self.fatal = fatal                 # z. B. ungültiger Schlüssel: Gespräch endet
         self.kosten = kosten
+        self.warten = warten               # Sekunden vor dem nächsten Versuch
 
 
 class Modellzugriff(Protocol):

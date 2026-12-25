@@ -1,1 +1,2 @@
-# Schritt 1 braucht nur die Python-Standardbibliothek.
+# Ab Schritt 2. Ohne --echt läuft die Konsole auch nur mit der Standardbibliothek.
+httpx==0.29.0

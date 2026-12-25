@@ -17,6 +17,7 @@ HINWEIS_AB_DISKUTIERENDEN = 6
 MAX_TOKENS_LEITUNG = 800
 MAX_TOKENS_BERICHT = 1500
 MAX_TOKENS_ZUSATZ = 600  # Notiz und JSON-Rahmen eines Beitrags
+NACHDENK_RESERVE = 3000   # zusätzlich, wenn sich das interne Nachdenken nicht abschalten lässt
 
 
 @dataclass
@@ -28,8 +29,8 @@ class Einstellungen:
     modelle_sichtbar: bool = False       # erfahren die Modelle, wer hinter einem Namen steckt?
     zeitlimit: float = 120.0             # Sekunden je Aufruf
     rollen_modus: str = "keine"          # keine | selbst | vorschlagen
-    ohne_datenspeicherung: bool = True   # wirkt ab Schritt 2
-    nachdenken: str = "niedrig"          # wirkt ab Schritt 2
+    ohne_datenspeicherung: bool = True   # nur Anbieter, die nichts speichern
+    nachdenken: str = "niedrig"          # niedrig | standard
 
     def als_dict(self):
         return asdict(self)
