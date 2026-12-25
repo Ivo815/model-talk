@@ -86,7 +86,7 @@ class Anbindung(unittest.IsolatedAsyncioTestCase):
         faelle = [
             # Antwort, wiederholbar, fatal, Kosten
             (httpx.Response(401, json={"error": {"code": 401, "message": "nein"}}), False, True, 0.0),
-            (httpx.Response(402, json={"error": {"code": 402, "message": "leer"}}), False, True, 0.0),
+            (httpx.Response(402, json={"error": {"code": 402, "message": "leer"}}), False, False, 0.0),
             (httpx.Response(429, json={"error": {"code": 429, "message": "warte"}}), True, False, 0.0),
             (httpx.Response(404, json={"error": {"code": 404, "message": "kein Anbieter"}}), False, False, 0.0),
             (httpx.Response(502, text="<html>"), True, False, None),
@@ -98,6 +98,14 @@ class Anbindung(unittest.IsolatedAsyncioTestCase):
                 await z.frage(anfrage())
             e = f.exception
             self.assertEqual((e.wiederholbar, e.fatal, e.kosten), (wiederholbar, fatal, kosten), str(e))
+
+    async def test_fehlendes_guthaben_wird_unterschieden(self):
+        for angaben, erwartet in (({}, "konto"), ({"limit_source": "openrouter_key_limit"}, "schluessel")):
+            koerper = {"error": {"code": 402, "message": "leer", "metadata": angaben}}
+            z = self.zugriff(lambda r, k=koerper: httpx.Response(402, json=k))
+            with self.assertRaises(Modellfehler) as f:
+                await z.frage(anfrage())
+            self.assertEqual(f.exception.guthaben, erwartet)
 
     async def test_schluessel_erscheint_nie_in_meldungen(self):
         z = self.zugriff(lambda r: httpx.Response(400, json={"error": {"message": f"Key {GEHEIM} falsch"}}))

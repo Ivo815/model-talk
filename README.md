@@ -1,10 +1,8 @@
 # Modell-Talk
 
-Stand: Schritt 2 von 4. Der Ablauf läuft im Terminal, wahlweise mit simulierten oder echten Modellen.
+Stand: Schritt 3 von 4. Weboberfläche mit Live-Anzeige, Rückfragen und Eingriffen. Notizen, Sicherheitsverlauf, Archiv, Export und Rollentausch folgen in Schritt 4.
 
-Ohne `--echt` sind die Modelle simuliert: kein Netzzugriff, keine Kosten, die angezeigten Beträge sind erfunden. Sie reden aus festen Textbausteinen und gehen nicht auf den Inhalt ein. Dafür genügt Python 3.13.
-
-## Echte Modelle
+## Weboberfläche
 
 Einmal einrichten:
 
@@ -16,7 +14,21 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Dann `.env.example` als `.env` speichern und dort den OpenRouter-Schlüssel eintragen. Ein Guthabenlimit auf dem Schlüssel (in den Einstellungen bei OpenRouter) ist eine sinnvolle zweite Sicherung.
+Starten, dann http://127.0.0.1:8765 im Browser öffnen:
+
+```bash
+.venv/bin/python -m runde.web.server
+```
+
+Mit dem Häkchen «Simulation» kostet ein Gespräch nichts. Mit echten Modellen nennt die Oberfläche vor dem Start die geschätzten Kosten und fragt nach. Der Server nimmt nur Anfragen von diesem Rechner an. Beenden mit Ctrl+C; offene Gespräche lassen sich danach auf der Startseite fortsetzen.
+
+## Konsole
+
+Ohne `--echt` sind die Modelle simuliert: kein Netzzugriff, keine Kosten, die angezeigten Beträge sind erfunden. Sie reden aus festen Textbausteinen und gehen nicht auf den Inhalt ein. Dafür genügt Python 3.13.
+
+## Echte Modelle
+
+Nach dem Einrichten `.env.example` als `.env` speichern und dort den OpenRouter-Schlüssel eintragen. Ein Guthabenlimit auf dem Schlüssel (in den Einstellungen bei OpenRouter) ist eine sinnvolle zweite Sicherung.
 
 Modelle und Preise anzeigen (kostenlos):
 

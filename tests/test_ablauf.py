@@ -291,6 +291,27 @@ class Fehler(Basis):
         await self.bis_ende(ablauf)
         self.assertEqual(ablauf.gespraech["endgrund"], "fehler")
 
+    async def test_ohne_guthaben_pausiert_und_laesst_sich_fortsetzen(self):
+        for aufgabe in ("rueckfragen", "beitrag", "abstimmung", "bericht"):
+            leer = {"ja": True}
+
+            def drehbuch(a, aufgabe=aufgabe, leer=leer):
+                if leer["ja"] and a.aufgabe == aufgabe and a.platz in ("d2", "leitung"):
+                    return Modellfehler("HTTP 402", kosten=0.0, guthaben="konto")
+
+            ablauf = self.starte(drehbuch)
+            self.assertEqual(await self.bis_ende(ablauf), "pausiert", aufgabe)
+            self.assertFalse(ablauf.ereignisse("auslassung", "ende"), aufgabe)
+            hinweis = ablauf.ereignisse("hinweis")[-1]["inhalt"]["text"]
+            self.assertIn("settings/credits", hinweis)
+            leer["ja"] = False  # aufgeladen
+            ablauf.fortsetzen()
+            self.assertEqual(await self.bis_ende(ablauf), "beendet", aufgabe)
+            self.assertEqual(ablauf.gespraech["endgrund"], "konsens", aufgabe)
+            self.assertEqual(len(ablauf.ereignisse("bericht")), 1)
+            self.assertAlmostEqual(sum(e["kosten"] for e in ablauf.ereignisse()),
+                                   ablauf.gespraech["kosten"], places=9)
+
     async def test_ungueltiges_json_wird_einmal_wiederholt(self):
         def drehbuch(a):
             if a.aufgabe == "beitrag" and a.platz == "d1" and "unbrauchbar" not in a.nachricht:

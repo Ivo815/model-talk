@@ -17,6 +17,18 @@ class Fatal(Exception):
     pass
 
 
+class OhneGuthaben(Exception):
+    """Der Anbieter verweigert den Aufruf mangels Geld. Nach dem Aufladen geht es weiter."""
+
+
+GUTHABEN_MELDUNG = {
+    "konto": "Das Guthaben bei OpenRouter reicht für den nächsten Aufruf nicht ({modell}). "
+             "Lade es unter https://openrouter.ai/settings/credits auf und setze das Gespräch dann fort.",
+    "schluessel": "Das Limit deines OpenRouter-Schlüssels reicht für den nächsten Aufruf nicht ({modell}). "
+                  "Erhöhe es unter https://openrouter.ai/settings/keys und setze das Gespräch dann fort.",
+}
+
+
 def neues_gespraech(speicher, auftrag, kontext, diskutanten, leitung, einstellungen=None,
                     regelwerk_pfad=config.REGELWERK, formate_pfad=config.FORMATE):
     """diskutanten: Liste aus {modell, name?, rolle?}; leitung: {modell}."""
@@ -207,6 +219,8 @@ class Ablauf:
                 summe["tokens_ein"] += antwort.tokens_ein
                 summe["tokens_aus"] += antwort.tokens_aus
                 return antwort
+            if fehler.guthaben:
+                raise OhneGuthaben(GUTHABEN_MELDUNG[fehler.guthaben].format(modell=anfrage.modell))
             if fehler.fatal:
                 raise Fatal(str(fehler))
             if not fehler.wiederholbar or versuch == ZEITWIEDERHOLUNGEN:
@@ -312,6 +326,10 @@ class Ablauf:
                 else:
                     self._neu("hinweis", inhalt={"text": "Kostengrenze erreicht."})
                     self.speicher.setze(self.gid, endgrund="limit")
+            except OhneGuthaben as fehler:
+                self._neu("hinweis", inhalt={"text": str(fehler)})
+                self.speicher.setze(self.gid, zustand="pausiert")
+                self._neu("pause")
             except Fatal as fehler:
                 self._neu("hinweis", inhalt={"text": f"Fehler: {fehler}"})
                 self._schliesse_ab("fehler")

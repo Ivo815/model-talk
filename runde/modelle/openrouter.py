@@ -233,7 +233,9 @@ class OpenRouter:
             warten = min(float(antwort.headers.get("retry-after", "")), 30.0)
         except ValueError:
             warten = 2.0 if code in (429, 503, 529) else 0.0
+        guthaben = None
+        if code == 402 and not wartet_auf_budget:
+            guthaben = "schluessel" if angaben.get("limit_source") == "openrouter_key_limit" else "konto"
         return Modellfehler(
-            f"HTTP {code}: {meldung}", wiederholbar=wiederholbar,
-            fatal=code == 401 or (code == 402 and not wartet_auf_budget),
-            kosten=None if kosten is None else float(kosten), warten=warten)
+            f"HTTP {code}: {meldung}", wiederholbar=wiederholbar, fatal=code == 401,
+            kosten=None if kosten is None else float(kosten), warten=warten, guthaben=guthaben)
