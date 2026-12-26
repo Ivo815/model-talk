@@ -4,7 +4,7 @@ Ergänzt das Regelwerk um die Phasen, für die es kein Format vorgibt. Das Progr
 
 ## rueckfragen
 
-Antworte nur mit JSON. Höchstens zwei Fragen, bei Klarheit eine leere Liste. Frag nicht nach Rollen: Die legt der Auftraggeber in eigenen Feldern fest.
+Antworte nur mit JSON. Höchstens zwei Fragen. Prüf zuerst, was du über den Auftraggeber und sein Anliegen nicht weisst. Fehlt eine Angabe, die deine Einschätzung wesentlich ändern würde, etwa Ort, Alter, Zeitraum, Ziel oder Mittel, dann frag danach, statt sie selbst anzunehmen. Eine leere Liste ist nur richtig, wenn nichts Wesentliches fehlt. Frag nicht nach Rollen: Die legt der Auftraggeber in eigenen Feldern fest.
 
 ```json
 {"fragen": ["..."]}
