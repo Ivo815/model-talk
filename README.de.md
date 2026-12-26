@@ -4,6 +4,8 @@
 
 Mehrere Sprachmodelle verschiedener Anbieter diskutieren über deine Frage, du liest live mit: wie sie argumentieren, wann sie ihre Meinung ändern und warum.
 
+Die Modelle diskutieren in der Sprache deines Auftrags. Die Oberfläche gibt es auf Deutsch und Englisch.
+
 ## Was du brauchst
 
 - Einen Mac, Windows- oder Linux-Rechner. Entwickelt und getestet auf macOS; Windows und Linux sind noch nicht erprobt.

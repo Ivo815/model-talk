@@ -4,7 +4,7 @@ English | [Deutsch](README.de.md)
 
 Several language models from different providers discuss your question while you follow live: how they argue, when they change their mind and why.
 
-The interface is available in German and English (button at the top right; it starts in German). **The models currently discuss in German**, because their instructions are written in German.
+The interface is available in German and English (button at the top right; it starts in German). The models discuss in the language of your task. Some fixed texts written by the program stay in German.
 
 ## What you need
 
