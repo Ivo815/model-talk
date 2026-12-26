@@ -17,7 +17,7 @@ STUFEN = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 def schluessel(pfad=config.WURZEL / ".env"):
     wert = os.environ.get("OPENROUTER_API_KEY", "")
     if not wert and pfad.exists():
-        for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        for zeile in pfad.read_text(encoding="utf-8-sig").splitlines():
             name, trenner, inhalt = zeile.partition("=")
             if trenner and name.strip().removeprefix("export ").strip() == "OPENROUTER_API_KEY":
                 wert = inhalt.strip().strip("\"'")

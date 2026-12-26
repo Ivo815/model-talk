@@ -5,6 +5,8 @@ Start: .venv/bin/python -m runde.web.server
 import argparse
 import asyncio
 import json
+import threading
+import webbrowser
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -200,7 +202,10 @@ def main():
     p = argparse.ArgumentParser(description=config.APP_NAME)
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--db", default=str(config.DATENBANK))
+    p.add_argument("--oeffnen", action="store_true", help="Browser beim Start öffnen")
     args = p.parse_args()
+    if args.oeffnen:
+        threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{args.port}"]).start()
     print(f"{config.APP_NAME}: http://127.0.0.1:{args.port}")
     uvicorn.run(erstelle_app(args.db), host="127.0.0.1", port=args.port,
                 log_level="warning", timeout_graceful_shutdown=2)
