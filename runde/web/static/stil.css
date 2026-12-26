@@ -119,6 +119,7 @@ dialog p { white-space: pre-line; }
   body { font-size: 11pt; }
   header { position: static; border-bottom: none; padding: 0; }
   #statuszeile { font-size: 9pt; }
+  #statuszeile .kosten { display: none; }
   #reiter, #sprachwahl, #werkzeuge, #steuerung, #eingabe, #amwort, .notizknopf { display: none !important; }
   main, #gespraech.breit { max-width: none; padding: 0; }
   .breit #spalten { display: block; }

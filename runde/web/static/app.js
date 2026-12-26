@@ -464,12 +464,12 @@ function zeichneStatus() {
   else if (s.unterbrochen) phase += ` (${t("unterbrochen")})`;
   else if (s.wunsch === "pause" && s.zustand !== "pausiert") phase += ` (${t("Pause folgt")})`;
   else if (s.wunsch === "beenden") phase += ` (${t("Schlussbericht folgt")})`;
-  $("#statuszeile").textContent = [
-    phase,
-    t("Beitrag {zahl} von {von}", { zahl: s.beitraege, von: s.hoechstzahl }),
-    t("{kosten} von {grenze} USD", { kosten: s.kosten.toFixed(4), grenze: s.kostengrenze.toFixed(2) })
-      + (gespraech.echt ? "" : ` (${t("simuliert")})`),
-  ].join(" · ");
+  // Die Kosten stehen in einem eigenen Element, damit der Ausdruck sie weglassen kann.
+  $("#statuszeile").replaceChildren(
+    [phase, t("Beitrag {zahl} von {von}", { zahl: s.beitraege, von: s.hoechstzahl })].join(" · "),
+    el("span", "kosten", ` · ${t("{kosten} von {grenze} USD",
+      { kosten: s.kosten.toFixed(4), grenze: s.kostengrenze.toFixed(2) })}`),
+    gespraech.echt ? "" : ` (${t("simuliert")})`);
 
   const am = s.am_wort ? t("{name} schreibt …", { name: mitRolle(teilnehmer(s.am_wort)) })
     : s.laeuft ? t("Die Runde arbeitet …") : "";
