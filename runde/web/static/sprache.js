@@ -17,6 +17,9 @@ const EN = {
   "Noch keine Gespräche.": "No conversations yet.",
   "Diese Werte merkt sich der Browser für neue Gespräche.": "Your browser remembers these values for new conversations.",
   "Auf Vorgaben zurücksetzen": "Reset to defaults",
+  "ändern": "change",
+  "Diese Werte gelten nur für den Neustart von Gespräch {nr}. Deine gemerkten Einstellungen bleiben.":
+    "These values apply only to the restart of conversation {nr}. Your saved settings stay as they are.",
   "Kostengrenze {betrag} USD, höchstens {zahl} Beiträge je Person.":
     "Cost limit {betrag} USD, at most {zahl} contributions per person.",
 

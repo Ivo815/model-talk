@@ -67,12 +67,12 @@
       <p id="merkinfo" class="leise" role="status"></p>
       <p id="preisinfo" class="leise">Kennung eintippen; die Liste mit Preisen (USD je Million Tokens) kommt von OpenRouter.</p>
 
-      <p id="grenzenkurz" class="leise"></p>
+      <p class="leise"><span id="grenzenkurz"></span> <a href="#einstellungen">ändern</a></p>
       <p id="meldung" class="fehler" role="alert"></p>
       <button type="submit" class="haupt">Gespräch starten</button>
     </section>
     <section data-seite="einstellungen" hidden>
-      <p class="leise">Diese Werte merkt sich der Browser für neue Gespräche.</p>
+      <p id="einstellungshinweis" class="leise"></p>
       <h2>Grenzen</h2>
       <div class="raster">
         <label>Höchstens Beiträge je Person <input type="number" name="beitraege_pro_kopf" min="1" max="50"></label>

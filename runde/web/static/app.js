@@ -302,6 +302,9 @@ async function zeigeEinrichten(reiter, vorlageId) {
     fuelle(vorlage);
     gefuellt = true;
   }
+  $("#einstellungshinweis").textContent = quelle
+    ? t("Diese Werte gelten nur für den Neustart von Gespräch {nr}. Deine gemerkten Einstellungen bleiben.", { nr: quelle })
+    : t("Diese Werte merkt sich der Browser für neue Gespräche.");
   document.querySelectorAll("[data-seite]").forEach((seite) => { seite.hidden = seite.dataset.seite !== reiter; });
   $("#einrichten").hidden = false;
   window.scrollTo(0, 0);
