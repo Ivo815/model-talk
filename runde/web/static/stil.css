@@ -22,7 +22,7 @@ header { align-items: center; }
 #reiter { display: flex; flex-wrap: wrap; gap: 1rem; margin-right: auto; }
 #reiter a { color: var(--leise); text-decoration: none; border-bottom: 2px solid transparent; }
 #reiter a[aria-current] { color: inherit; border-color: var(--akzent); }
-#einleitung a { color: var(--akzent); }
+#einleitung a, [data-sprache] a { color: var(--akzent); }
 #statuszeile { color: var(--leise); font-variant-numeric: tabular-nums; }
 main { max-width: 46rem; margin: 0 auto; padding: 1.2rem; }
 h1 { font-size: 1.3rem; }
@@ -127,4 +127,9 @@ dialog p { white-space: pre-line; }
   #kontext { max-height: none; overflow: visible; }
   article, .notiz { break-inside: avoid; }
   article h3 { break-after: avoid; }
+}
+
+/* Fusszeile auf jeder gedruckten Seite */
+@page {
+  @bottom-center { content: "www.veith.it"; font: 8pt system-ui, sans-serif; color: #8a8a8f; }
 }
