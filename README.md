@@ -1,54 +1,58 @@
 # Model-Talk
 
-Mehrere Sprachmodelle verschiedener Anbieter diskutieren über deine Frage, du liest live mit: wie sie argumentieren, wann sie ihre Meinung ändern und warum.
+English | [Deutsch](README.de.md)
 
-*Model-Talk is a local web app in which several language models discuss your question while you follow live. The interface is available in German and English; the models currently discuss in German. You need your own OpenRouter API key. See “Help” inside the app.*
+Several language models from different providers discuss your question while you follow live: how they argue, when they change their mind and why.
 
-## Was du brauchst
+The interface is available in German and English (button at the top right; it starts in German). **The models currently discuss in German**, because their instructions are written in German.
 
-- Einen Mac, Windows- oder Linux-Rechner. Entwickelt und getestet auf macOS; Windows und Linux sind noch nicht erprobt.
-- [Python](https://www.python.org/downloads/) 3.13 oder neuer. Unter Windows bei der Installation «Add python.exe to PATH» ankreuzen.
-- Für echte Gespräche einen Schlüssel und Guthaben bei [OpenRouter](https://openrouter.ai). Zum Ausprobieren gibt es eine Simulation ohne Kosten.
+## What you need
 
-## Installieren und starten
+- A Mac, Windows or Linux computer. Developed and tested on macOS; Windows and Linux have not been tried yet.
+- [Python](https://www.python.org/downloads/) 3.13 or newer. On Windows, tick “Add python.exe to PATH” during installation.
+- For real conversations, a key and credit at [OpenRouter](https://openrouter.ai). A free simulation lets you try the app first.
 
-1. Auf der GitHub-Seite «Code», dann «Download ZIP» wählen und die Datei entpacken.
-2. Im entpackten Ordner doppelklicken:
+## Install and start
+
+1. On the GitHub page choose “Code”, then “Download ZIP”, and unpack the file.
+2. In the unpacked folder, double-click:
    - macOS: `start.command`
    - Windows: `start.bat`
-   - Linux: im Terminal `./start.command`
-3. Der Browser öffnet sich mit der App unter http://127.0.0.1:8765.
+   - Linux: run `./start.command` in a terminal
+3. Your browser opens the app at http://127.0.0.1:8765. Click “English” at the top right.
 
-Beim ersten Start richtet die Datei alles ein, das braucht eine Internetverbindung und dauert einen Moment. Das Fenster offen lassen; beenden mit Ctrl+C.
+The first start sets everything up, which needs an internet connection and takes a moment. Keep the window open; press Ctrl+C to quit.
 
-Weil die Datei aus dem Internet stammt, warnt das Betriebssystem beim ersten Mal. macOS: in den Systemeinstellungen unter «Datenschutz & Sicherheit» auf «Dennoch öffnen» klicken. Windows: «Weitere Informationen», dann «Trotzdem ausführen». Wenn du unsicher bist, lies die Startdatei vorher in einem Texteditor, sie ist kurz.
+Because the file comes from the internet, your operating system warns you the first time. macOS: in System Settings under “Privacy & Security”, click “Open Anyway”. Windows: “More info”, then “Run anyway”. If in doubt, read the start file in a text editor first; it is short.
 
-## OpenRouter-Schlüssel eintragen
+## Add your OpenRouter key
 
-1. Bei OpenRouter ein Konto anlegen, [Guthaben aufladen](https://openrouter.ai/settings/credits) und unter [Keys](https://openrouter.ai/settings/keys) einen Schlüssel erstellen. Ein Limit auf dem Schlüssel ist eine sinnvolle zweite Sicherung.
-2. Nach dem ersten Start liegt im Ordner die Datei `.env`. Mit einem Texteditor öffnen, den Schlüssel hinter `OPENROUTER_API_KEY=` einfügen und speichern. Der Finder zeigt die Datei erst nach Cmd+Shift+Punkt.
-3. Die App neu starten.
+1. Create an account at OpenRouter, [add credit](https://openrouter.ai/settings/credits) and create a key under [Keys](https://openrouter.ai/settings/keys). A limit on the key is a sensible second safeguard.
+2. After the first start the folder contains a file called `.env`. Open it in a text editor, paste the key after `OPENROUTER_API_KEY=` and save. Finder shows the file only after pressing Cmd+Shift+Period.
+3. Restart the app.
 
-Gib die Datei `.env` niemandem weiter.
+Never share your `.env` file.
 
-## Kosten und Daten
+## Cost and data
 
-Jeder Beitrag ist ein bezahlter Aufruf bei OpenRouter. Vor dem Start nennt die App die geschätzten Kosten und fragt nach, und eine Kostengrenze je Gespräch (anfangs 3 USD) stoppt es rechtzeitig. Zur Orientierung aus eigenen Läufen: ein kurzes Gespräch mit günstigen Modellen rund 0.01 USD, ein langes mit teurer Leitung über 3 USD.
+Every contribution is a paid call to OpenRouter. Before starting, the app shows the estimated cost and asks you, and a cost limit per conversation (initially 3 USD) stops it in time. From our own runs: a short conversation with inexpensive models cost about 0.01 USD, a long one with an expensive facilitator more than 3 USD.
 
-Auftrag, Kontext, Dateitexte und alle Beiträge gehen an die Anbieter der gewählten Modelle. Voreingestellt kommen nur Anbieter zum Zug, die Eingaben nicht speichern. Gespräche liegen auf deinem Rechner im Ordner `daten`. Die App nimmt nur Anfragen von diesem Rechner an und ist nicht dafür gebaut, auf einem Server für andere zu laufen.
+Task, context, file texts and all contributions are sent to the providers of the models you choose. By default only providers that do not store inputs are used. Conversations are stored on your computer in the `daten` folder. The app only accepts requests from this computer and is not built to run on a server for others.
 
-## Bedienung
+## Using the app
 
-Oben liegen vier Reiter: «Neues Gespräch», «Einstellungen», «Verlauf» und «Hilfe». Die Hilfe erklärt den Ablauf.
+There are four tabs: “New conversation”, “Settings”, “History” and “Help”. Help explains the process.
 
-- **Mitlesen:** «Notizen und Sicherheitsverlauf anzeigen» zeigt, was die Modelle verdeckt notieren. Die Sicherheit ist eine Selbstauskunft der Modelle.
-- **Eingreifen:** Einwurf, Pause, Fortsetzen, Beenden mit Schlussbericht oder sofort abbrechen.
-- **Rollen:** beim Einrichten oder zusammen mit den Antworten auf die Rückfragen vergeben.
-- **Dateien:** «Datei einfügen» übernimmt den Text aus PDF-, Text- und Markdown-Dateien in den Kontext (höchstens 10 MB, 200 Seiten).
-- **Besetzung merken:** speichert Modelle und Namen für neue Gespräche.
-- **Danach:** als PDF oder Markdown speichern, oder mit denselben Einstellungen neu starten, auf Wunsch mit den früheren Rückfragen und vertauschten Rollen.
+- **Follow along:** “Show notes and confidence chart” reveals what the models note privately. Confidence is self-reported by the models.
+- **Step in:** interject, pause, resume, end with a final report or abort at once.
+- **Roles:** assign them during setup or together with your answers to the clarifying questions.
+- **Files:** “Insert file” copies the text of PDF, text and Markdown files into the context (at most 10 MB, 200 pages).
+- **Remember line-up:** saves models and names for new conversations.
+- **Afterwards:** save as PDF or Markdown (the Markdown export is in German), or restart with the same settings, optionally with the earlier clarifications and rotated roles.
 
-## Für Entwickler
+## For developers
+
+The code, its comments and the folder names are in German.
 
 ```bash
 python3 -m venv .venv
@@ -62,8 +66,8 @@ python3 -m venv .venv
 .venv/bin/python -m unittest
 ```
 
-Die Tests rufen nie echte Modelle auf. `konsole.py` führt Gespräche im Terminal (`--help` zeigt die Optionen, ohne `--echt` simuliert). `modellrunde-bauplan-v2_20261225.md` beschreibt, was gebaut wurde; `modellrunde-regelwerk-v1_20261225.md` und `formate.md` sind die Anweisungen an die Modelle und werden zur Laufzeit gelesen.
+The tests never call real models. `konsole.py` runs conversations in the terminal (`--help` lists the options; without `--echt` it is simulated). `modellrunde-bauplan-v2_20261225.md` is the original specification; `modellrunde-regelwerk-v1_20261225.md` and `formate.md` are the instructions to the models and are read at runtime. All three are in German.
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Kontakt: [www.veith.it](https://www.veith.it)
+[MIT](LICENSE). Contact: [www.veith.it](https://www.veith.it)
