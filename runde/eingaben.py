@@ -94,6 +94,16 @@ def verlauf(ereignisse, alle, aufgabe):
     return "\n".join(zeilen)
 
 
+# Steht am Schluss jeder Eingabe: Die Anweisungen sind deutsch, und ohne diesen Satz
+# antworten Modelle auch auf einen englischen Auftrag deutsch.
+SPRACHHINWEIS = (
+    "Schreib alle Texte deiner Antwort, auch Fragen, Zwischenfragen und Begründungen, "
+    "in der Sprache, in der der Auftrag oben steht, "
+    "nicht in der Sprache dieser Anweisungen. JSON-Schlüssel und vorgegebene Werte bleiben unverändert.\n"
+    "Write all free text in your reply in the language of the task above "
+    "(English task: answer in English). Keep JSON keys and fixed values unchanged.")
+
+
 def nachricht(gespraech, alle, ereignisse, teilnehmer, aufgabe, eigene_notiz=None, zusatz=""):
     bloecke = [_kopf(gespraech, alle)]
     text = verlauf(ereignisse, alle, aufgabe)
@@ -105,4 +115,5 @@ def nachricht(gespraech, alle, ereignisse, teilnehmer, aufgabe, eigene_notiz=Non
     if zusatz:
         bloecke.append(zusatz)
     bloecke.append(f"Du bist {teilnehmer['name']}.")
+    bloecke.append(SPRACHHINWEIS)
     return "\n\n".join(bloecke)

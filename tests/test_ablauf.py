@@ -312,6 +312,12 @@ class Fehler(Basis):
             self.assertAlmostEqual(sum(e["kosten"] for e in ablauf.ereignisse()),
                                    ablauf.gespraech["kosten"], places=9)
 
+    async def test_sprachhinweis_steht_am_ende_jeder_eingabe(self):
+        await self.bis_ende(self.starte())
+        self.assertGreater(len({a.aufgabe for a in self.sim.anfragen}), 3)
+        for a in self.sim.anfragen:
+            self.assertTrue(a.nachricht.endswith("Keep JSON keys and fixed values unchanged."), a.aufgabe)
+
     async def test_schlussbericht_ist_nie_json(self):
         steuer = "```json\n" + leitung(grund="dissens", formulierung="Strittig bleibt X.") + "\n```"
         versuche = []

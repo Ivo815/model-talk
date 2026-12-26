@@ -69,7 +69,7 @@ def standard(anfrage):
     nummer = int(anfrage.platz[1:]) if anfrage.platz.startswith("d") else 0
     tisch = re.findall(r"^- (.+?)(?: \(Rolle:.*?\))?(?: \[Modell:.*?\])?$",
                        text.split("# Am Tisch")[-1].split("\n\n")[0], re.M)
-    ich = text.rsplit("Du bist ", 1)[-1].rstrip(".")
+    ich = text.rsplit("Du bist ", 1)[-1].split("\n")[0].rstrip(".")
     andere = next((n for n in tisch if n != ich), "die Runde")
 
     if anfrage.aufgabe == "rueckfragen":
